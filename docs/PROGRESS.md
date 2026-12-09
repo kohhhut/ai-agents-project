@@ -11,17 +11,16 @@ The brief is in [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md), the rubric in [`PROJECT_
 
 ## Now (next actions, in order)
 
-1. [ ] **Push** both local commits (week 4 + week 5) to GitHub. Push failed: stored token expired. User: github.com → Settings → Developer settings → Personal access tokens (classic) → scope `repo`; then `git push`, username `kohhhut`, password = the token.
+1. [x] Pushed to GitHub (weeks 4 + 5, up to `4f94cc3`). Token works now; Claude can push from here.
 2. [x] `artifacts/` un-ignored; week 4 + artifacts + docs committed.
 3. [x] Week 5: code, checks, 2 live runs, DECISIONS section written. Task B skipped (deferred).
 4. [x] AI-assistance line for weeks 1–4 written (user: Claude only). Teammate still adds her own declaration.
-5. [x] Week 5 committed locally. [ ] **Push** (user needs a new GitHub token, see SHOWCASE/chat 2026-12-09).
+5. [x] Week 5 committed and pushed.
 6. [ ] Week 6: user sends materials.
 7. [ ] Weeks 7–13, then week 14 (`check_submission.py --strict`).
 
 ## Blockers
 
-- The "Week 4 finish" commit (artifacts, week 4, docs) is local only until pushed.
 - **Weeks 5–13 have no section in `DECISIONS.md`.** `check_submission.py` fails without them.
 
 ## Open questions
@@ -133,7 +132,7 @@ Biggest criteria: architecture (4), evaluation (4), guardrails/red team (4).
 Newest first. One short entry per session: what was done, what was decided.
 
 ### 2026-12-09 (later)
-- AI-use: user used only Claude in weeks 1–4 (written in DECISIONS). Week 5 committed. User continues tomorrow (2026-12-10) with week 6.
+- AI-use: user used only Claude in weeks 1–4 (written in DECISIONS). Week 5 committed and pushed (new token). User continues tomorrow (2026-12-10) with week 6.
 - Week 5 done: TODOs coded, checks, two live runs (A 0/6, B 5/6, C 3/6), DECISIONS section, AI-assistance section started, `docs/SHOWCASE_PREP.md` created. Decisions: ship B; repair once then refuse; skip task B.
 - Found: runs use Ollama default temperature (not 0); planner gives no valid output in 4/12 calls; tests miss the constant trap.
 - Fixed the venv (iCloud had evicted it): `.venv` → `.venv.nosync`.
