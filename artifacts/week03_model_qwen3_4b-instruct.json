@@ -1,0 +1,46 @@
+{
+  "model": "qwen3:4b-instruct",
+  "hits": 18,
+  "total": 24,
+  "unambiguous": [
+    15,
+    20
+  ],
+  "per_route": {
+    "request": [
+      6,
+      7
+    ],
+    "info": [
+      5,
+      5
+    ],
+    "status": [
+      4,
+      4
+    ],
+    "complaint": [
+      3,
+      4
+    ],
+    "other": [
+      0,
+      4
+    ]
+  },
+  "raw_classifier_hits": 22,
+  "evidence_ok": 22,
+  "confidence_min": 0.0,
+  "confidence_max": 0.999,
+  "confidence_distinct": 4,
+  "confusion": {
+    "request->info": 1,
+    "complaint->info": 1,
+    "other->info": 4
+  },
+  "policy_fired": {
+    "evidence_not_verbatim": 2,
+    "below_threshold": 2
+  },
+  "resident_gb": 3.9
+}
