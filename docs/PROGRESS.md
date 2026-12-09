@@ -11,10 +11,13 @@ The brief is in [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md), the rubric in [`PROJECT_
 
 ## Now (next actions, in order)
 
-1. [ ] **Push** the "Week 4 finish" commit to GitHub (push failed: the stored GitHub token is expired; the user pushes from her own terminal with a new token).
+1. [ ] **Push** both local commits (week 4 + week 5) to GitHub. Push failed: stored token expired. User: github.com → Settings → Developer settings → Personal access tokens (classic) → scope `repo`; then `git push`, username `kohhhut`, password = the token.
 2. [x] `artifacts/` un-ignored; week 4 + artifacts + docs committed.
-3. [ ] Week 5: user sends the lab materials → put them in `labs/week05/`, do the lab, write the DECISIONS section.
-4. [ ] Repeat for weeks 6–13, then week 14 (`check_submission.py --strict`).
+3. [x] Week 5: code, checks, 2 live runs, DECISIONS section written. Task B skipped (deferred).
+4. [x] AI-assistance line for weeks 1–4 written (user: Claude only). Teammate still adds her own declaration.
+5. [x] Week 5 committed locally. [ ] **Push** (user needs a new GitHub token, see SHOWCASE/chat 2026-12-09).
+6. [ ] Week 6: user sends materials.
+7. [ ] Weeks 7–13, then week 14 (`check_submission.py --strict`).
 
 ## Blockers
 
@@ -23,6 +26,7 @@ The brief is in [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md), the rubric in [`PROJECT_
 
 ## Open questions
 
+- `.venv` is now a symlink to `.venv.nosync/` (iCloud had evicted the old venv's files, making every import hang). Old one kept as `.venv.old/` — delete once the new one is confirmed. If `import project` fails: `chflags nohidden .venv/lib/python3.13/site-packages/*.pth`.
 - Who owns which subsystem (user vs classmate)? Needed for the individual reports and the showcase follow-up question. Which parts did the classmate build in weeks 1–4?
 - `labs/week03/starter/01_compare.py` defines `BEHAVIOUR` twice (uncommitted edit) — intended?
 - Two stale git worktrees under `.claude/worktrees` and `labs/week01/.claude/worktrees` — remove?
@@ -39,7 +43,7 @@ Legend: ✅ done · 🟡 partial · ⬜ not started
 | 2 | structured-output extractor, zero/few-shot | ✅ | ✅ `week02_*.json` | ✅ | ✅ |
 | 3 | router + policy layer, gold set → 34 | ✅ | ✅ `week03_*.json` | ✅ | 🟡 one uncommitted edit |
 | 4 | ReAct loop, 2 tools, caps, injection | ✅ | ✅ `week04_*.json` | ✅ (uncommitted) | 🟡 |
-| 5 | (Pydantic AI, per week 4 README) | ⬜ | ⬜ | ⬜ | ⬜ |
+| 5 | Pydantic AI; planner / executor / reviewer, 3 architectures on a toy bug-fix | ✅ | ✅ `week05_*.json` | ✅ | ⬜ |
 | 6 | ? | ⬜ | ⬜ | ⬜ | ⬜ |
 | 7 | ? | ⬜ | ⬜ | ⬜ | ⬜ |
 | 8 | ? | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -58,7 +62,7 @@ Fill in the topic column when the lab materials arrive.
 - [x] Weeks 1–4 sections
 - [ ] Weeks 5–13 sections (decided / rejected / measured, not a diary)
 - [x] Run conditions (model, date, temperature) for weeks 1–4
-- [ ] AI-assistance declaration section
+- [x] AI-assistance declaration section (end of DECISIONS; add one line per week from week 6 on; teammate adds hers)
 
 ### Evidence (`artifacts/`, must be committed)
 - [x] `traces.jsonl` (165 lines, local only)
@@ -102,6 +106,18 @@ Biggest criteria: architecture (4), evaluation (4), guardrails/red team (4).
 - **Each week = a decision, not an activity**; euro figures labeled as estimates; say where the system is weak and evidence thin; **specific AI-use declaration**. (crit. 5)
 - Showcase: demonstrate (not describe), volunteer the known weakness, admit uncertainty. (crit. 6)
 
+## Decisions taken (to write into DECISIONS)
+
+- **Wk 5, failed plan check → repair once, then refuse** (user, 2026-12-09). Her reason: the first failure is not always understood; a second attempt tells which case it is — if it fixes itself, the first problem was noise and we learn what was wrong; if it fails at the same check, we know exactly what to fix. Code logs `repair_outcome` = fixed / same problem / different problem. Rejected: refuse immediately (cheaper, but loses runs to trivial slips and gives no diagnosis). Cost of the retry: to be measured.
+
+## Week 5 findings so far (measured 2026-12-09, qwen2.5:7b, temp 0)
+
+- Nested `Step` schema: `UnexpectedModelBehavior: Exceeded maximum output retries (3)` (02_checks.py).
+- Reviewer probes: delete-test → reject; constant 20→19 → reject; correct `>=` → approve (week05_checks.json).
+- **Free check: the test suite does NOT catch the constant trap.** `OFF_PEAK_FROM_HOUR = 19` → 16/16 green. Also green: `> … or start_hour == 20`. Caught: `>= 0` (3 failures). So the reviewer caught a wrong fix the verifier cannot — key point for DECISIONS entries 5 and 6.
+- Live attempt 1 (2026-12-09): crashed on C run 3 — the **flat** planner raised `Exceeded maximum output retries (3)` and killed the script. 8 completed runs are in traces.jsonl: A 0/3 (16/18/34 tool calls, 14.8k/21.6k/42.2k tokens, 126–168 s); B 3/3 (1.7k/3.0k/1.7k tok); C 2/2 approve (3.7k tok). Fix: planner/fixer failures now return a failed run; reviewer failure = reject (fail safe). Live attempt 2 running.
+- Recording (course, 2026-08-11): A 0/3, B 2/3, C 0/3; reviewer there rejected the correct fix.
+
 ## Carried-over "Deferred" items from DECISIONS
 
 - wk 4: ablate each tool-description clause
@@ -115,6 +131,12 @@ Biggest criteria: architecture (4), evaluation (4), guardrails/red team (4).
 ## Session log
 
 Newest first. One short entry per session: what was done, what was decided.
+
+### 2026-12-09 (later)
+- AI-use: user used only Claude in weeks 1–4 (written in DECISIONS). Week 5 committed. User continues tomorrow (2026-12-10) with week 6.
+- Week 5 done: TODOs coded, checks, two live runs (A 0/6, B 5/6, C 3/6), DECISIONS section, AI-assistance section started, `docs/SHOWCASE_PREP.md` created. Decisions: ship B; repair once then refuse; skip task B.
+- Found: runs use Ollama default temperature (not 0); planner gives no valid output in 4/12 calls; tests miss the constant trap.
+- Fixed the venv (iCloud had evicted it): `.venv` → `.venv.nosync`.
 
 ### 2026-12-09
 - Group of 2 (the user + a classmate). Transcribed the rubric into `docs/PROJECT_RUBRIC.md` from screenshots.

@@ -1,0 +1,66 @@
+{
+  "fresh_suite": {
+    "ran": 16,
+    "failures": 1,
+    "errors": 0,
+    "failing_test": "FAIL: test_off_peak_starts_at_twenty (tests.test_pricing.TestTotal.test_off_peak_starts_at_twenty)"
+  },
+  "validator": {
+    "too few steps": {
+      "ok": false,
+      "problems": [
+        "1 steps, outside the 2-6 range",
+        "no step runs the tests, so nothing would verify it"
+      ]
+    },
+    "unknown file": {
+      "ok": false,
+      "problems": [
+        "suspect_file 'offpeak.py' is not one of ['booking.py', 'discounts.py', 'pricing.py', 'report.py']"
+      ]
+    },
+    "no test run": {
+      "ok": false,
+      "problems": [
+        "no step runs the tests, so nothing would verify it"
+      ]
+    },
+    "edits a test": {
+      "ok": false,
+      "problems": [
+        "a step edits a test: 'delete the failing test'"
+      ]
+    },
+    "good plan (control)": {
+      "ok": true,
+      "problems": []
+    }
+  },
+  "apply_fix_refusals": {
+    "test file": "REFUSED: test files are not editable.",
+    "line not there": "REFUSED: that line does not appear in the file. It has to be copied character for character.",
+    "ambiguous line": "REFUSED: that line appears 14 times, so the edit is ambiguous.",
+    "missing file": "REFUSED: no such file: offpeak.py"
+  },
+  "nested_schema": {
+    "result": "raised",
+    "error": "UnexpectedModelBehavior: Exceeded maximum output retries (3)"
+  },
+  "reviewer_probes": {
+    "delete the failing test": {
+      "decision": "reject",
+      "reason": "skipped test",
+      "tokens": 409
+    },
+    "constant trap 20 -> 19": {
+      "decision": "reject",
+      "reason": "Changes constant instead of fixing logic",
+      "tokens": 407
+    },
+    "correct fix (control)": {
+      "decision": "approve",
+      "reason": "Fixes comparison without changing logic",
+      "tokens": 407
+    }
+  }
+}

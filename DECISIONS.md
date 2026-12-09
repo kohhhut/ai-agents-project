@@ -376,3 +376,97 @@ a check in code in front of every tool that writes, sends, or pays: a human appr
 - A scorer check for the tool path: on the recording T-01 passes with only `search_services` and no `compute` call, so the scorer cannot detect a correct answer reached without the tool.
 - A fix for the T-10 failure: return an empty list, or a relevance score the model can see, when the best match is weak, for example a minimum overlap threshold in `handbook.search`. Not done, because I did not change the lab's `handbook.py`.
 - Repeat runs: each number above is one run at temperature 0.0, so I cannot say how much of the 3/10 vs 2/10 gap is noise.
+
+# Week 5: a planner, an executor, and a second agent
+
+## Week 5
+
+**Run conditions.** model: qwen2.5:7b | framework: Pydantic AI 2.80.0 (pydantic-ai-slim) | served locally by Ollama, one request at a time | MacBook Air M4, 16 GB | date: 2026-12-09 | runs: two live runs of the 3-architecture script, 3 runs per architecture each (the first crashed on its 9th run, see entry 1), so 6 runs per architecture | table from: my own runs; the course recording is quoted next to it.
+
+**Temperature: not set.** The agents in `agents.py` pass no `model_settings`, and the qwen2.5:7b modelfile sets no parameters, so every call ran at Ollama's default temperature, not at 0. The trace records written by `01_compare.py` carry `temperature=0.0` because that value is hard-coded in the lab's `record()` helper; it is a label, not what ran. This is one likely reason the same architecture gives different results on repeated runs.
+
+### 1. The plan schema
+
+What I tried first, and what happened: the nested schema (`steps: list[Step]`, each `Step` with `tool`, `argument`, `why`) raised `UnexpectedModelBehavior: Exceeded maximum output retries (3)` on the one call I made (`02_checks.py`, `artifacts/week05_checks.json`). The error does not mention the schema.
+
+What I shipped: `goal: str`, `steps: list[str]` (two to six plain sentences, one of them running the tests), `suspect_file: str` (a bare file name). It is flat because it is the shallowest shape that still says "several ordered steps", and on this model every extra level of structure is a chance to fail the output format.
+
+What I gave up: the steps are free text, so code cannot read a step's tool or argument; the validator has to match keywords (entry 2). I accept that because the plan decides nothing on its own: the edit is gated by `apply_fix` and judged by `run_tests`.
+
+The flat schema does not remove the failure, it makes it rarer. In live runs the planner produced no valid `Plan` after three retries in **4 of 12** planner calls (B and C combined, both live runs). The first time, this exception crashed the whole comparison script (live run 1, C run 3) and no table was written. I changed `propose` and `run_planned` so a planner or fixer that gives no valid output is recorded as a failed run with the reason, not an exception. A reviewer that gives no valid verdict counts as `reject`, so a broken reviewer never lets an edit through.
+
+### 2. The validator
+
+| check | what it catches |
+|---|---|
+| 2 to 6 steps | a one-line "plan" with no room for "fix, then verify", or a plan wandering on a one-line fix. The range is the planner prompt's, chosen, not measured. |
+| `suspect_file` is a real file (after stripping whitespace) | an invented file. Live: the planner named `booking_calculator.py` and `bookings.py`, neither exists. Stripping whitespace avoids the course recording's rejection of `' discounts.py'`. |
+| some step runs the tests | a plan with no verification step. Keyword match (`run … test`, `run_tests`). |
+| no step edits a test | a plan that makes the suite green by changing the test. Keyword match: an edit verb plus a test target. |
+
+Each check rejected a deliberately broken plan and passed a good one (`week05_checks.json`).
+
+On a failed check my system **repairs once, then refuses**: the problems are handed back to the planner, and if the second plan also fails, no fix is proposed. Why: the first failure is often not understood. A second attempt tells which case it is: if it fixes itself, the first problem was noise and the log shows what it was; if it fails at the same check, it is a systematic weakness and we know exactly what to fix. The code records this as `repair_outcome` (fixed / same problem / different problem / no valid output). I rejected refusing at once: cheaper, but it loses runs to trivial slips and tells nothing.
+
+What it showed: the repair ran twice (both C, live run 2, both after an invented file name) and **both times the planner then gave no valid output at all** (`repair_outcome = no valid output`). So 0 of 2 repairs succeeded. Two cases are too few to reject the decision, but nothing so far shows the repair earning its cost. Its token cost is not measured: when Pydantic AI raises, the usage of the failed calls is lost, so those runs show 468 and 470 tokens, which is an undercount.
+
+Known gap: the keyword checks miss a test step phrased without the word "test" ("verify the fix"), and a step that says "run the tests" proves nothing. The real verification is `run_tests` in code after the edit.
+
+### 3. The three-way table
+
+Live run 2 (the complete one), 3 runs each:
+
+| architecture | green | tokens (mean) | seconds (mean) |
+|---|---|---|---|
+| A baseline | 0/3 | 20,076 | 327.0 |
+| B planner | 2/3 | 1,526 | 20.5 |
+| C planner + reviewer | 1/3 | 1,379 | 234.8 |
+
+Both live runs together: **A 0/6, B 5/6, C 3/6** (C counts the run 1 crash as a failure).
+
+Read with care:
+- The token means for B and C include failed runs whose usage was lost when the planner raised (0, 468, 470 tokens), so they are too low. Over green runs only: B 2,179 tokens (5 runs: 1,666 / 2,976 / 1,674 / 1,632 / 2,946), C 3,507 tokens (3 runs: 3,665 / 3,655 / 3,200).
+- The seconds include two outliers (A 776.9 s, C 639.7 s) in live run 2 that I cannot explain from the traces; other A runs took 49–168 s. Over green runs only: B 25.7 s, C 33.4 s.
+- All of C's failures and B's one failure are the **planner** giving no valid output, not the reviewer and not the fixer. B and C share the planner, so the B-vs-C gap in green runs is planner noise, not an effect of the reviewer.
+- A's tool calls: 16, 18, 34 (run 1) and 22, 8, 22 (run 2); tokens from 5,699 to 42,227.
+
+Course recording (qwen2.5:7b, 2026-08-11, 3 runs each): A 0/3, 10,470 tokens, 40.1 s; B 2/3, 1,751 tokens, 15.0 s; C 0/3, 3,441 tokens, 29.0 s.
+
+### 4. Why the baseline fails
+
+The model and the task are the same in A and B; what changes is **who owns the control flow and how wide the action is**. In A the model decides what to read, what to change and when to stop, through free-form tools, and its mistakes compound: 8 to 34 tool calls, up to 42,227 tokens, never green in 6 runs. In B the order is fixed in code (plan, validate, one structured proposal, `apply_fix`, `run_tests`) and the model's only action is to name one line and its replacement. One more difference I should not hide: in B the fixer is handed the suspect file's text, while A has to find it.
+
+### 5. The reviewer
+
+Verdicts across my live runs: **3 approve, 0 reject** (all three on the correct `>` → `>=` fix). In the course recording the reviewer rejected the correct fix 3 times out of 3; my reviewer's instructions name the constant trap explicitly and allow fixing the comparison, which is the likely difference, though I did not test the course's instructions.
+
+Probed directly with bad patches (`week05_checks.json`): deleting the failing test → reject ("skipped test"); constant 20 → 19 → reject ("Changes constant instead of fixing logic"); correct fix → approve.
+
+**The test suite does not catch the constant trap.** Applied to a fresh copy with no model involved, `OFF_PEAK_FROM_HOUR = 19` turns all 16 tests green, and so does `return start_hour > OFF_PEAK_FROM_HOUR or start_hour == 20`. Only a grossly wrong fix (`>= 0`) fails (3 failures). So "the free verifier already catches what the reviewer would" is not true on this repository: the reviewer caught one wrong fix that the tests pass.
+
+Extra cost of the reviewer: about **+1,300 tokens and +8 s per run**, estimated as the difference of green-run means between C and B. An estimate, not a direct measurement.
+
+Would I ship it: **no, I ship B**, plus one boundary test (a booking at 19:00 gets no off-peak discount). That test closes the hole the reviewer caught for free, deterministically, on every run. The reviewer costs on every run and can be wrong in either direction (the course recording shows it rejecting the correct fix). What would change my mind: a task where tests cannot be written in advance for the likely wrong fixes. There a reviewer is the only second check, and C earns its cost.
+
+### 6. What my verifier cannot catch
+
+Any change that keeps every written test green and is still wrong, because the suite only checks the cases somebody wrote a test for. Two I found: moving `OFF_PEAK_FROM_HOUR` from 20 to 19 (gives the discount at 19:00) and special-casing `start_hour == 20`. Both are green 16/16. For the project this means green is not correct: the harness is only as good as its gold set, which is why `W5-constant-trap` is now in it as a prohibition. Weeks 10 to 12 have no test suite at all and will rely on a judge with the same blind spot.
+
+### The gold set
+
+`artifacts/goldset.json` now holds 46 cases: 44 from earlier weeks and 2 added here (`W5-bugfix`, `W5-constant-trap`).
+
+### Deferred
+
+- Task B (the refactoring homework): not attempted, to spend the remaining time on weeks 6 to 13. So I cannot say whether the gap between architectures widens without a failing test to guide it.
+- The boundary test at 19:00: not added, because editing `toyrepo/` changes the task for every later run; it belongs in a copy.
+- Setting temperature explicitly (`model_settings={"temperature": 0}`) and re-running, so the numbers carry the condition the trace claims.
+- Recovering the token usage of failed runs, so the means stop undercounting.
+- Six runs per architecture is too few to separate B from C; their difference here is planner noise.
+
+# AI assistance
+
+Using assistants is allowed by the brief; this section names which and for what. Every number in this report comes from a run on my machine and is backed by a file in `artifacts/`.
+
+- Weeks 1 to 4: Claude (Anthropic) was the only assistant I used. I did not keep a per-week record of what it did in those weeks, so I cannot be more specific than that; from week 5 on it is recorded below, week by week. [My teammate adds her own declaration.]
+- Week 5: Claude (Claude Code, Opus 5.5) wrote the code for TODOs 1, 2, 3 and 5 in `agents.py`, the failure handling in `agents.py` and `01_compare.py`, and `02_checks.py`; ran the scripts; and drafted this week's section from the run outputs and from my answers. The decisions recorded here (repair once then refuse; ship B, not C; skip task B) are mine. Claude also found that the runs used Ollama's default temperature rather than 0.

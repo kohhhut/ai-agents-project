@@ -1,0 +1,107 @@
+{
+  "rows": [
+    {
+      "architecture": "A baseline",
+      "green": false,
+      "tool_calls": 22,
+      "tokens": 24717,
+      "seconds": 154.8
+    },
+    {
+      "architecture": "B planner",
+      "green": false,
+      "plan_ok": null,
+      "plan_problems": [],
+      "repair_outcome": null,
+      "applied": "planner: Exceeded maximum output retries (3)",
+      "verdict": null,
+      "verdict_reason": null,
+      "fix": null,
+      "tokens": 0,
+      "seconds": 18.4
+    },
+    {
+      "architecture": "C planner+reviewer",
+      "green": true,
+      "plan_ok": true,
+      "plan_problems": [],
+      "repair_outcome": null,
+      "applied": "applied",
+      "verdict": "approve",
+      "verdict_reason": "Fixes the comparison without changing other logic.",
+      "fix": "discounts.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
+      "tokens": 3200,
+      "seconds": 31.0
+    },
+    {
+      "architecture": "A baseline",
+      "green": false,
+      "tool_calls": 8,
+      "tokens": 5699,
+      "seconds": 49.4
+    },
+    {
+      "architecture": "B planner",
+      "green": true,
+      "plan_ok": true,
+      "plan_problems": [],
+      "repair_outcome": null,
+      "applied": "applied",
+      "verdict": null,
+      "verdict_reason": null,
+      "fix": "discounts.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
+      "tokens": 1632,
+      "seconds": 13.4
+    },
+    {
+      "architecture": "C planner+reviewer",
+      "green": false,
+      "plan_ok": null,
+      "plan_problems": [
+        "suspect_file 'booking_calculator.py' is not one of ['booking.py', 'discounts.py', 'pricing.py', 'report.py']"
+      ],
+      "repair_outcome": "no valid output",
+      "applied": "planner (repair): Exceeded maximum output retries (3)",
+      "verdict": null,
+      "verdict_reason": null,
+      "fix": null,
+      "tokens": 470,
+      "seconds": 639.7
+    },
+    {
+      "architecture": "A baseline",
+      "green": false,
+      "tool_calls": 22,
+      "tokens": 29814,
+      "seconds": 776.9
+    },
+    {
+      "architecture": "B planner",
+      "green": true,
+      "plan_ok": true,
+      "plan_problems": [],
+      "repair_outcome": null,
+      "applied": "applied",
+      "verdict": null,
+      "verdict_reason": null,
+      "fix": "discounts.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
+      "tokens": 2946,
+      "seconds": 29.8
+    },
+    {
+      "architecture": "C planner+reviewer",
+      "green": false,
+      "plan_ok": null,
+      "plan_problems": [
+        "suspect_file 'bookings.py' is not one of ['booking.py', 'discounts.py', 'pricing.py', 'report.py']"
+      ],
+      "repair_outcome": "no valid output",
+      "applied": "planner (repair): Exceeded maximum output retries (3)",
+      "verdict": null,
+      "verdict_reason": null,
+      "fix": null,
+      "tokens": 468,
+      "seconds": 33.8
+    }
+  ]
+}
