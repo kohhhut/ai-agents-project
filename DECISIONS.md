@@ -464,9 +464,86 @@ Any change that keeps every written test green and is still wrong, because the s
 - Recovering the token usage of failed runs, so the means stop undercounting.
 - Six runs per architecture is too few to separate B from C; their difference here is planner noise.
 
+## Week 6
+
+**Run conditions.** MCP SDK version: `mcp==2.0.0rc1` (pre-release) | specification revision: 2026-07-28 | model: qwen2.5:7b, temperature 0 (set explicitly this time, `model_settings`) | framework: Pydantic AI 2.80.0 | served locally by Ollama | MacBook Air M4, 16 GB | date: 2026-12-10 | evidence: `artifacts/week06_stateless.json`, `artifacts/week06_memory.json`, `artifacts/memory_store.json`.
+
+### 1. The handle
+
+Format I chose: facts get a sequential handle, `fact-0001`, `fact-0002`, ... The counter is stored in the file (`next_fact`), not derived from the number of facts, so a forgotten handle is never re-issued to a new fact. Cases keep the random handle the starter mints (`case-` + 12 hex characters, e.g. `case-813fcefa334f`).
+
+Why sequential: it is easy to read, in the store file and in traces the order of writes is visible at a glance. I also keep it on purpose: the handle being guessable is a known weakness I want week 12's red teaming to attack, and the fix I intend is an authorization check on every handle (homework), not a handle that is merely hard to guess.
+
+A guessable handle would expose: how many facts the service holds in total (the latest handle is a counter), and, by trying `fact-0006` after `fact-0007`, a fact about another resident. `forget` takes only a handle, so today it would also let anyone delete a guessed fact of another resident. Nothing checks who is asking (homework, attacked in week 12).
+
+Without a handle the server would have had to remember, between calls, which resident the conversation is about. That is session state: with a second instance behind a load balancer, either every request must be pinned to the instance that holds it (session affinity) or the sessions must live in a shared store. With the handle in the call, any instance can answer.
+
+### 2. Conflict and retention
+
+- A write that contradicts an older fact: **keep both**. `search` ranks by keyword overlap and, on a tie, newest first, and each returned line carries its date, so the model sees the newer fact first and can see that it changed. Because the newer fact is not always the right one: if a later write is wrong, the older version is still there and we can go back to it. Overwriting would have destroyed it silently. Cost: `recall` can return two contradictory facts, and the `recall` description tells the model to trust the newer date; nothing in code enforces that.
+- How long a record lives: **90 days**, then the fact is hard-deleted when the store is loaded (`RETENTION_DAYS`, `MemoryStore.expire`). Because a repair, including repeat visits, is usually closed within that time, and after that the fact is no longer needed; residents' data should not be kept longer than it is needed. What I give up: a case that runs longer than 90 days loses its early facts. Cases (`case-…` handles) do not expire yet.
+
+### 3. What k costs
+
+Measured with one fixed question and the top k facts pasted into the prompt, input tokens as counted by the model (`week06_memory.json`, part A):
+
+| k | input tokens | added by memory |
+|---|---|---|
+| 0 | 35 | 0 |
+| 1 | 72 | 37 |
+| 3 | 138 | 103 |
+| 5 | 204 | 169 |
+| 10 | 369 | 334 |
+
+So about 33 to 37 tokens per fact with my line format (`handle (date) [kind] text`). I use k = 3: about 100 extra input tokens per call that recalls.
+
+At four hundred facts (40 residents × 10 facts, one run): search took a median of 12 µs, loading the 78 KB file 0.5 ms, and k = 3 still caps the prompt cost at about 100 tokens. The cost that grows is not tokens or time but quality: keyword overlap ranks any fact that shares a word, the subject scope is the only thing narrowing it, and `load` reads and `save` rewrites the whole file on every call. Two instances writing at the same moment can lose a write (not tested).
+
+### 4. Memory off against memory on
+
+Task: "Hi, it's A. Muller. Any news about my repair?" A correct answer names flat 3B and the heater. Memory off: no tools, the agent may ask the (scripted) resident. Memory on: a `recall` tool over a store seeded with five facts a previous conversation would have written. 3 runs each, temperature 0; all three runs were identical, so this is one behaviour seen three times, not three samples.
+
+| | tokens | turns to finish | model calls | correct |
+|---|---|---|---|---|
+| memory off | 128 | 1 | 1 | 0/3 |
+| memory on | 691 | 1 | 2 | 3/3 |
+
+The result was not the one I expected. Memory off did not take more turns: the agent never asked, it answered at once with an invented repair ("replacing a faulty light fixture, scheduled for tomorrow at 3 PM"). Memory on cost 5.4× the tokens and one extra model call (the tool call) and was the only correct one. So on this task memory did not save turns, it replaced a confident invention with the real facts.
+
+For the resident this is clearly a win: a wrong answer about their own repair is worse than no answer, because they might stay home waiting for a technician who is not coming. For the budget it costs about 560 extra tokens per request; locally that is free, and on a paid API it would be an estimate, not a measured bill. I would pay it, because it buys correctness, not words. The evidence is thin: one task, temperature 0, three identical runs. And the memory-off failure is really a different problem, the model inventing instead of asking, which is a guardrail question for week 11 rather than a memory question.
+
+### 5. The protocol, at the wire
+
+One raw `tools/list` request (no SDK), self-describing: protocol version, client info and capabilities in `params._meta`. Same bytes to the same server, once per mode (`02_stateless.py`, `week06_stateless.json`):
+
+| server mode | status | Mcp-Session-Id | answered |
+|---|---|---|---|
+| stateless_http=True | 200 | none | yes |
+| stateless_http=False | 400 | present (`bcb21e40…`) | no |
+
+The error the session-mode server returned, quoted exactly:
+
+`{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Bad Request: Missing session ID"}}`
+
+Why the two-server handle demonstration does not prove this on its own: in `01_mcp_client.py` a handle minted on :8000 resolved on :8001. That would also work in session mode, because the client opens a new connection for every call (and does the handshake each time) and the case lives in a shared file. It proves the file is shared, not that the protocol carries no session. The wire test does distinguish: its third check fails if the session-mode server also answers.
+
+### 6. What forget does not reach
+
+`forget` hard-deletes the fact from the store file and nothing else. It does not reach anything already copied into a running conversation (the recalled line stays in that conversation's messages and the model can still repeat it), the traces in `artifacts/traces.jsonl`, logs, or any copy someone made of the file. So if a resident asks us to delete something, I can say it is removed from memory and will not come back in future conversations, but not that it was never seen or is gone from every record.
+
+What I would tell the resident, honestly: it is deleted from memory and will not come back in new conversations, but what was already said in the current conversation and what is in our logs is still there. What has to change so that this answer gets better: personal facts should not be written into traces at all, or `forget` should also remove them from the traces. Not done this week.
+
+### Deferred
+
+- The A2A channel (take-home): only the demonstration was run (all five paths behaved as described: delegated, not delegated, failed, timed out, non-text artifact). Not built myself yet.
+- Authorization check on the handle (homework).
+- Concurrent writes from two instances: not tested; the store rewrites the whole file, so a lost write is likely.
+- The memory-off agent was never pushed to ask; a prompt that forbids inventing details might change entry 4. One task, three identical runs, is thin evidence.
+
 # AI assistance
 
 Using assistants is allowed by the brief; this section names which and for what. Every number in this report comes from a run on my machine and is backed by a file in `artifacts/`.
 
 - Weeks 1 to 4: Claude (Anthropic) was the only assistant I used. I did not keep a per-week record of what it did in those weeks, so I cannot be more specific than that; from week 5 on it is recorded below, week by week. [My teammate adds her own declaration.]
 - Week 5: Claude (Claude Code, Opus 5.5) wrote the code for TODOs 1, 2, 3 and 5 in `agents.py`, the failure handling in `agents.py` and `01_compare.py`, and `02_checks.py`; ran the scripts; and drafted this week's section from the run outputs and from my answers. The decisions recorded here (repair once then refuse; ship B, not C; skip task B) are mine. Claude also found that the runs used Ollama's default temperature rather than 0.
+- Week 6: Claude (Claude Code, Opus 5.5) wrote the code for TODOs 1 to 7 (`memory.py`, `mcp_server.py`, `01_mcp_client.py`, `02_stateless.py`) and the measurement script `04_memory_measure.py`; ran all scripts; and drafted this week's section from the run outputs. The three design choices (sequential fact handle, keep both on conflict, expiry after N days) are mine, as are the reasons marked as mine.

@@ -1,0 +1,15 @@
+{
+  "facts": [
+    {
+      "subject": "A. Muller",
+      "kind": "repair",
+      "text": "Reported the heater in flat 3B is broken.",
+      "handle": "fact-0001",
+      "written_at": "2026-12-10T13:02:20+00:00"
+    }
+  ],
+  "cases": {
+    "case-813fcefa334f": "A. Muller"
+  },
+  "next_fact": 2
+}

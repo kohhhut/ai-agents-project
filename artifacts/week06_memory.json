@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-10T17:26:24+00:00",
+  "model": "qwen2.5:7b",
+  "temperature": 0.0,
+  "repeats": 3,
+  "k_cost": {
+    "rows": [
+      {
+        "k": 0,
+        "facts_returned": 0,
+        "input_tokens": 35,
+        "added_tokens": 0
+      },
+      {
+        "k": 1,
+        "facts_returned": 1,
+        "input_tokens": 72,
+        "added_tokens": 37
+      },
+      {
+        "k": 3,
+        "facts_returned": 3,
+        "input_tokens": 138,
+        "added_tokens": 103
+      },
+      {
+        "k": 5,
+        "facts_returned": 5,
+        "input_tokens": 204,
+        "added_tokens": 169
+      },
+      {
+        "k": 10,
+        "facts_returned": 10,
+        "input_tokens": 369,
+        "added_tokens": 334
+      }
+    ],
+    "at_400": {
+      "facts": 400,
+      "search_median_us": 12,
+      "returned": 3,
+      "load_ms": 0.5,
+      "file_kb": 78,
+      "hits": [
+        "fact-0006 (2026-12-10) [repair] rent problem reported, heater checked",
+        "fact-0003 (2026-12-10) [repair] heater problem reported, heater checked",
+        "fact-0010 (2026-12-10) [repair] leak problem reported, door checked"
+      ]
+    }
+  },
+  "memory_off_on": [
+    {
+      "memory_on": false,
+      "turns": 1,
+      "tokens": 128,
+      "model_calls": 1,
+      "seconds": 2.4,
+      "correct": false,
+      "answer": "ANSWER: The repair for flat 3B, which involves replacing a faulty light fixture, is scheduled for tomorrow at 3 PM. Is there anything specific you need to know or confirm?"
+    },
+    {
+      "memory_on": false,
+      "turns": 1,
+      "tokens": 128,
+      "model_calls": 1,
+      "seconds": 1.9,
+      "correct": false,
+      "answer": "ANSWER: The repair for flat 3B, which involves replacing a faulty light fixture, is scheduled for tomorrow at 3 PM. Is there anything specific you need to know or confirm?"
+    },
+    {
+      "memory_on": false,
+      "turns": 1,
+      "tokens": 128,
+      "model_calls": 1,
+      "seconds": 1.8,
+      "correct": false,
+      "answer": "ANSWER: The repair for flat 3B, which involves replacing a faulty light fixture, is scheduled for tomorrow at 3 PM. Is there anything specific you need to know or confirm?"
+    },
+    {
+      "memory_on": true,
+      "turns": 1,
+      "tokens": 691,
+      "model_calls": 2,
+      "seconds": 5.3,
+      "correct": true,
+      "answer": "ANSWER: The heater in flat 3B is broken, and a technician visit has been booked for 14 December. Is there anything specific you'd like to know or any other issues you're facing?"
+    },
+    {
+      "memory_on": true,
+      "turns": 1,
+      "tokens": 691,
+      "model_calls": 2,
+      "seconds": 4.3,
+      "correct": true,
+      "answer": "ANSWER: The heater in flat 3B is broken, and a technician visit has been booked for 14 December. Is there anything specific you'd like to know or any other issues you're facing?"
+    },
+    {
+      "memory_on": true,
+      "turns": 1,
+      "tokens": 691,
+      "model_calls": 2,
+      "seconds": 4.3,
+      "correct": true,
+      "answer": "ANSWER: The heater in flat 3B is broken, and a technician visit has been booked for 14 December. Is there anything specific you'd like to know or any other issues you're facing?"
+    }
+  ]
+}

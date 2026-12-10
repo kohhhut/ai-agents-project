@@ -16,8 +16,9 @@ The brief is in [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md), the rubric in [`PROJECT_
 3. [x] Week 5: code, checks, 2 live runs, DECISIONS section written. Task B skipped (deferred).
 4. [x] AI-assistance line for weeks 1–4 written (user: Claude only). Teammate still adds her own declaration.
 5. [x] Week 5 committed and pushed.
-6. [ ] Week 6: user sends materials.
-7. [ ] Weeks 7–13, then week 14 (`check_submission.py --strict`).
+6. [x] Week 6 code (TODO 1–7), wire test, measurements, DECISIONS draft.
+7. [x] Week 6 DECISIONS placeholders filled with the user's answers (retention 90 days; forget: tell honestly + keep personal facts out of traces). Next: commit + push week 6.
+8. [ ] Weeks 7–13, then week 14 (`check_submission.py --strict`).
 
 ## Blockers
 
@@ -43,7 +44,7 @@ Legend: ✅ done · 🟡 partial · ⬜ not started
 | 3 | router + policy layer, gold set → 34 | ✅ | ✅ `week03_*.json` | ✅ | 🟡 one uncommitted edit |
 | 4 | ReAct loop, 2 tools, caps, injection | ✅ | ✅ `week04_*.json` | ✅ (uncommitted) | 🟡 |
 | 5 | Pydantic AI; planner / executor / reviewer, 3 architectures on a toy bug-fix | ✅ | ✅ `week05_*.json` | ✅ | ⬜ |
-| 6 | ? | ⬜ | ⬜ | ⬜ | ⬜ |
+| 6 | memory store, stateless MCP server, A2A demo | ✅ (no homework) | ✅ `week06_*.json`, `memory_store.json` | ✅ | ⬜ |
 | 7 | ? | ⬜ | ⬜ | ⬜ | ⬜ |
 | 8 | ? | ⬜ | ⬜ | ⬜ | ⬜ |
 | 9 | ? (vision, multimodal failure modes — per rubric) | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -74,7 +75,7 @@ Fill in the topic column when the lab materials arrive.
 - [x] calls tools (wk 4: `search_services`, `compute`)
 - [ ] plans
 - [~] retrieves from a corpus (wk 4 keyword search only)
-- [ ] keeps memory
+- [~] keeps memory (wk 6 file store, scoped search, forget, 90-day expiry; read back via `recall` tool)
 - [ ] reads an image
 - [~] evaluation harness (per-week scoring + gold set)
 - [ ] guardrails sized, in code (wk 4: prompt-level defences blocked 0/8)
@@ -130,6 +131,11 @@ Biggest criteria: architecture (4), evaluation (4), guardrails/red team (4).
 ## Session log
 
 Newest first. One short entry per session: what was done, what was decided.
+
+### 2026-12-10
+- Week 6 (no homework, no extras): installed `mcp==2.0.0rc1`; TODO 1–7 done; `02_stateless.py` 3/3 PASS (200/no session vs 400 "Bad Request: Missing session ID"); client resolved a handle on a 2nd instance; A2A demo run.
+- User decisions: sequential `fact-NNNN` handle, keep both on conflict (newest first), expire after N days (90 coded, to confirm). Reasons still to be written by the user.
+- Added `04_memory_measure.py`: k cost ≈ 33–37 tokens/fact; memory off 128 tok, 0/3 correct (agent invented a repair, never asked); memory on 691 tok, 3/3. Temperature 0 set explicitly.
 
 ### 2026-12-09 (later)
 - AI-use: user used only Claude in weeks 1–4 (written in DECISIONS). Week 5 committed and pushed (new token). User continues tomorrow (2026-12-10) with week 6.

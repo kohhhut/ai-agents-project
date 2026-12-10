@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-10T13:02:15+00:00",
+  "mcp_sdk": "2.0.0rc1",
+  "spec_revision": "2026-07-28",
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/list",
+    "params": {
+      "_meta": {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "week06-wire-probe",
+          "version": "1.0"
+        },
+        "io.modelcontextprotocol/clientCapabilities": {}
+      }
+    }
+  },
+  "rows": [
+    {
+      "stateless": true,
+      "status": 200,
+      "session_id": null,
+      "answered": true,
+      "body": "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"tools\":[{\"description\":\"Read back everything attached to a case handle.\",\"inputSchema\":{\"properties\":{\"handle\":{\"title\":\"Handle\",\"type\":\"string\"}},\"required\":[\"handle\"],\"type\":\"object\",\"title\":\"recallArguments\"},\"name\":\"recall\",\"outputSchema\":{\"properties\":{\"result\":{\"items\":{\"type\":\"string\"},\"title\":\"Result\",\"type\":\"array\"}},\"required\":[\"re"
+    },
+    {
+      "stateless": false,
+      "status": 400,
+      "session_id": "a1d97d080bf148379975cab323d01ebd",
+      "answered": false,
+      "body": "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32600,\"message\":\"Bad Request: Missing session ID\"}}"
+    }
+  ],
+  "checks": {
+    "stateless server answers (200, tools in body)": true,
+    "stateless server issues no Mcp-Session-Id": true,
+    "session-mode server refuses the identical request": true
+  }
+}
