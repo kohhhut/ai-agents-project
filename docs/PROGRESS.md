@@ -17,8 +17,9 @@ The brief is in [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md), the rubric in [`PROJECT_
 4. [x] AI-assistance line for weeks 1–4 written (user: Claude only). Teammate still adds her own declaration.
 5. [x] Week 5 committed and pushed.
 6. [x] Week 6 code (TODO 1–7), wire test, measurements, DECISIONS draft.
-7. [x] Week 6 DECISIONS placeholders filled with the user's answers (retention 90 days; forget: tell honestly + keep personal facts out of traces). Next: commit + push week 6.
-8. [ ] Weeks 7–13, then week 14 (`check_submission.py --strict`).
+7. [x] Week 6 DECISIONS placeholders filled with the user's answers (retention 90 days; forget: tell honestly + keep personal facts out of traces). Committed and pushed (`36c2370`).
+8. [x] Week 7 incl. homework (sweep, wired into `app/memory.py`), committed + pushed.
+9. [ ] Weeks 8–13, then week 14 (`check_submission.py --strict`).
 
 ## Blockers
 
@@ -44,8 +45,8 @@ Legend: ✅ done · 🟡 partial · ⬜ not started
 | 3 | router + policy layer, gold set → 34 | ✅ | ✅ `week03_*.json` | ✅ | 🟡 one uncommitted edit |
 | 4 | ReAct loop, 2 tools, caps, injection | ✅ | ✅ `week04_*.json` | ✅ (uncommitted) | 🟡 |
 | 5 | Pydantic AI; planner / executor / reviewer, 3 architectures on a toy bug-fix | ✅ | ✅ `week05_*.json` | ✅ | ⬜ |
-| 6 | memory store, stateless MCP server, A2A demo | ✅ (no homework) | ✅ `week06_*.json`, `memory_store.json` | ✅ | ⬜ |
-| 7 | ? | ⬜ | ⬜ | ⬜ | ⬜ |
+| 6 | memory store, stateless MCP server, A2A demo | ✅ (no homework) | ✅ `week06_*.json`, `memory_store.json` | ✅ | ✅ |
+| 7 | RAG retrieval: chunk, embed (Chroma), dense vs keyword, rank-of-first-gold | ✅ + homework | ✅ `week07_retrieval.json`, `week07_sweep.json`, gold set 58 | ✅ | ✅ |
 | 8 | ? | ⬜ | ⬜ | ⬜ | ⬜ |
 | 9 | ? (vision, multimodal failure modes — per rubric) | ⬜ | ⬜ | ⬜ | ⬜ |
 | 10 | ? | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -74,7 +75,7 @@ Fill in the topic column when the lab materials arrive.
 ### System capabilities
 - [x] calls tools (wk 4: `search_services`, `compute`)
 - [ ] plans
-- [~] retrieves from a corpus (wk 4 keyword search only)
+- [x] retrieves from a corpus (wk 7 dense retrieval; wired into `app/memory.py` `MemoryStore.search`, facts + docs ranked together)
 - [~] keeps memory (wk 6 file store, scoped search, forget, 90-day expiry; read back via `recall` tool)
 - [ ] reads an image
 - [~] evaluation harness (per-week scoring + gold set)
@@ -131,6 +132,10 @@ Biggest criteria: architecture (4), evaluation (4), guardrails/red team (4).
 ## Session log
 
 Newest first. One short entry per session: what was done, what was decided.
+
+### 2026-12-10 (later)
+- Week 7 (no homework/extras): chromadb 1.5.9; chunker 600/80 → 84 chunks; dense 10/11 at rank 1; Q05 fails both (11/15); Q11 dense 1 vs keyword 33 (no stemming); Q02 note corrected (dense rank 1). Gold set 58. User's chunker reason: short sections + overlap for boundaries.
+- Week 7 homework: sweep 300/600/1200 (only Q05 moves for dense, never into top 5; recall@5 unchanged); created `app/` (memory + retrieval + run.py), corpus copied to `corpus/`. Open: MCP server still uses the week 6 keyword store.
 
 ### 2026-12-10
 - Week 6 (no homework, no extras): installed `mcp==2.0.0rc1`; TODO 1–7 done; `02_stateless.py` 3/3 PASS (200/no session vs 400 "Bad Request: Missing session ID"); client resolved a handle on a 2nd instance; A2A demo run.

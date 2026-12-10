@@ -1,0 +1,679 @@
+{
+  "overlap": 80,
+  "k": 5,
+  "moved": [
+    "Q01",
+    "Q02",
+    "Q03",
+    "Q05",
+    "Q11"
+  ],
+  "runs": {
+    "300": {
+      "seconds": 3.19,
+      "rows": [
+        {
+          "qid": "Q01",
+          "tags": [
+            "distractor",
+            "superseded"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 4,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-VIGNETTE::Fees::0",
+            "RB-VIGNETTE-2024::Fees::0",
+            "RB-VIGNETTE::Fees::1",
+            "RB-VIGNETTE::Fees::2",
+            "RB-VIGNETTE::Visitors::0"
+          ]
+        },
+        {
+          "qid": "Q02",
+          "tags": [
+            "rare-token"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 2,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-VIGNETTE::How to apply::0",
+            "RB-VIGNETTE-2024::How to apply::0",
+            "RB-ETATCIVIL::What the office issues::0",
+            "RB-ETATCIVIL::How to request::1",
+            "RB-VIGNETTE::How to apply::1"
+          ]
+        },
+        {
+          "qid": "Q03",
+          "tags": [
+            "easy"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-ARRIVEE::Deadline::0",
+            "RB-ARRIVEE::Deadline::1",
+            "RB-ARRIVEE::Deadline::3",
+            "RB-ARRIVEE::Deadline::2",
+            "RB-ARRIVEE::Who must declare::0"
+          ]
+        },
+        {
+          "qid": "Q04",
+          "tags": [
+            "vocabulary"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-DECHETS::Green waste::0",
+            "RB-DECHETS::Bins issued to each household::0",
+            "RB-DECHETS::Bins issued to each household::3",
+            "RB-DECHETS::Green waste::2",
+            "RB-DECHETS::Green waste::1"
+          ]
+        },
+        {
+          "qid": "Q05",
+          "tags": [
+            "multi-document"
+          ],
+          "answerable": true,
+          "dense_rank": 15,
+          "dense_recall": 0.0,
+          "keyword_rank": 14,
+          "keyword_recall": 0.0,
+          "top5": [
+            "RB-ARRIVEE::Who must declare::0",
+            "RB-ARRIVEE::(intro)::0",
+            "RB-TRANSPORT::The communal shuttle::0",
+            "RB-TRANSPORT::(intro)::0",
+            "RB-ARRIVEE::Documents to bring::0"
+          ]
+        },
+        {
+          "qid": "Q06",
+          "tags": [
+            "negation"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 3,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-TRANSPORT::Fares::0",
+            "RB-TRANSPORT::Fares::3",
+            "RB-TRANSPORT::Fares::1",
+            "RB-TRANSPORT::The communal shuttle::3",
+            "RB-TRANSPORT::The communal shuttle::2"
+          ]
+        },
+        {
+          "qid": "Q07",
+          "tags": [
+            "easy"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-CSA::Documents required::0",
+            "RB-CSA::Documents required::1",
+            "RB-CSA::Documents required::2",
+            "RB-CSA::Where to apply::1",
+            "RB-CSA::Where to apply::2"
+          ]
+        },
+        {
+          "qid": "Q08",
+          "tags": [
+            "numeric"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-BATIR::When a permit is required::0",
+            "RB-BATIR::When a permit is required::1",
+            "RB-BATIR::When a permit is required::2",
+            "RB-BATIR::When a permit is required::4",
+            "RB-BATIR::When a permit is required::3"
+          ]
+        },
+        {
+          "qid": "Q09",
+          "tags": [
+            "distractor"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-ETATCIVIL::Fees::0",
+            "RB-ETATCIVIL::Who may request a certificate::0",
+            "RB-ETATCIVIL::Who may request a certificate::1",
+            "RB-ETATCIVIL::Fees::2",
+            "RB-ETATCIVIL::Who may request a certificate::2"
+          ]
+        },
+        {
+          "qid": "Q10",
+          "tags": [
+            "easy"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-HIVER::Obligations of residents::0",
+            "RB-HIVER::Obligations of residents::1",
+            "RB-HIVER::Grit bins::1",
+            "RB-HIVER::What the commune clears::3",
+            "RB-HIVER::Obligations of residents::2"
+          ]
+        },
+        {
+          "qid": "Q11",
+          "tags": [
+            "easy"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 49,
+          "keyword_recall": 0.0,
+          "top5": [
+            "RB-TAXES::Dog tax::0",
+            "RB-ARRIVEE::Who must declare::1",
+            "RB-TAXES::Dog tax::2",
+            "RB-TAXES::Dog tax::1",
+            "RB-ARRIVEE::Deadline::0"
+          ]
+        },
+        {
+          "qid": "Q12",
+          "tags": [
+            "unanswerable"
+          ],
+          "answerable": false,
+          "dense_rank": null,
+          "dense_recall": 0.0,
+          "keyword_rank": null,
+          "keyword_recall": 0.0,
+          "top5": [
+            "RB-TRANSPORT::Fares::0",
+            "RB-VIGNETTE::Zones::2",
+            "RB-TRANSPORT::Fares::1",
+            "RB-TRANSPORT::The communal shuttle::3",
+            "RB-VIGNETTE::Zones::1"
+          ]
+        }
+      ]
+    },
+    "600": {
+      "seconds": 2.03,
+      "rows": [
+        {
+          "qid": "Q01",
+          "tags": [
+            "distractor",
+            "superseded"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 3,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-VIGNETTE::Fees::0",
+            "RB-VIGNETTE-2024::Fees::0",
+            "RB-VIGNETTE-2024::Who can apply::0",
+            "RB-VIGNETTE::Who can apply::0",
+            "RB-VIGNETTE::Fees::1"
+          ]
+        },
+        {
+          "qid": "Q02",
+          "tags": [
+            "rare-token"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-VIGNETTE::How to apply::0",
+            "RB-VIGNETTE-2024::How to apply::0",
+            "RB-ETATCIVIL::What the office issues::0",
+            "RB-ETATCIVIL::How to request::0",
+            "RB-BATIR::(intro)::0"
+          ]
+        },
+        {
+          "qid": "Q03",
+          "tags": [
+            "easy"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-ARRIVEE::Deadline::0",
+            "RB-ARRIVEE::Deadline::1",
+            "RB-ARRIVEE::Who must declare::0",
+            "RB-ARRIVEE::What happens next::1",
+            "RB-ARRIVEE::What happens next::0"
+          ]
+        },
+        {
+          "qid": "Q04",
+          "tags": [
+            "vocabulary"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-DECHETS::Green waste::0",
+            "RB-DECHETS::Bins issued to each household::0",
+            "RB-DECHETS::Bins issued to each household::1",
+            "RB-DECHETS::Collection calendar::0",
+            "RB-DECHETS::Bulky waste on request::0"
+          ]
+        },
+        {
+          "qid": "Q05",
+          "tags": [
+            "multi-document"
+          ],
+          "answerable": true,
+          "dense_rank": 11,
+          "dense_recall": 0.0,
+          "keyword_rank": 15,
+          "keyword_recall": 0.0,
+          "top5": [
+            "RB-ARRIVEE::Who must declare::0",
+            "RB-ARRIVEE::(intro)::0",
+            "RB-TRANSPORT::The communal shuttle::0",
+            "RB-ARRIVEE::Documents to bring::0",
+            "RB-TRANSPORT::(intro)::0"
+          ]
+        },
+        {
+          "qid": "Q06",
+          "tags": [
+            "negation"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 3,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-TRANSPORT::Fares::0",
+            "RB-TRANSPORT::Fares::1",
+            "RB-TRANSPORT::The communal shuttle::1",
+            "RB-TRANSPORT::The communal shuttle::0",
+            "RB-TRANSPORT::Accessibility::0"
+          ]
+        },
+        {
+          "qid": "Q07",
+          "tags": [
+            "easy"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-CSA::Documents required::0",
+            "RB-CSA::Documents required::1",
+            "RB-CSA::Where to apply::0",
+            "RB-CSA::What the voucher covers::0",
+            "RB-CSA::Who can apply::0"
+          ]
+        },
+        {
+          "qid": "Q08",
+          "tags": [
+            "numeric"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-BATIR::When a permit is required::0",
+            "RB-BATIR::When a permit is required::1",
+            "RB-BATIR::When a permit is not required::0",
+            "RB-BATIR::When a permit is not required::1",
+            "RB-BATIR::How to apply::0"
+          ]
+        },
+        {
+          "qid": "Q09",
+          "tags": [
+            "distractor"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-ETATCIVIL::Fees::0",
+            "RB-ETATCIVIL::Who may request a certificate::0",
+            "RB-ETATCIVIL::Fees::1",
+            "RB-ETATCIVIL::Marriage::0",
+            "RB-ETATCIVIL::What the office issues::1"
+          ]
+        },
+        {
+          "qid": "Q10",
+          "tags": [
+            "easy"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-HIVER::Obligations of residents::0",
+            "RB-HIVER::Obligations of residents::1",
+            "RB-HIVER::Grit bins::0",
+            "RB-HIVER::Reporting a problem::0",
+            "RB-HIVER::What the commune clears::0"
+          ]
+        },
+        {
+          "qid": "Q11",
+          "tags": [
+            "easy"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 33,
+          "keyword_recall": 0.0,
+          "top5": [
+            "RB-TAXES::Dog tax::0",
+            "RB-TAXES::Dog tax::1",
+            "RB-ARRIVEE::Deadline::0",
+            "RB-ARRIVEE::Who must declare::0",
+            "RB-ARRIVEE::Documents to bring::0"
+          ]
+        },
+        {
+          "qid": "Q12",
+          "tags": [
+            "unanswerable"
+          ],
+          "answerable": false,
+          "dense_rank": null,
+          "dense_recall": 0.0,
+          "keyword_rank": null,
+          "keyword_recall": 0.0,
+          "top5": [
+            "RB-TRANSPORT::Fares::0",
+            "RB-TRANSPORT::Accessibility::0",
+            "RB-VIGNETTE::Zones::0",
+            "RB-VIGNETTE-2024::Zones::0",
+            "RB-BATIR::When a permit is not required::1"
+          ]
+        }
+      ]
+    },
+    "1200": {
+      "seconds": 1.71,
+      "rows": [
+        {
+          "qid": "Q01",
+          "tags": [
+            "distractor",
+            "superseded"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 4,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-VIGNETTE::Fees::0",
+            "RB-VIGNETTE-2024::Fees::0",
+            "RB-VIGNETTE-2024::Who can apply::0",
+            "RB-VIGNETTE::Who can apply::0",
+            "RB-VIGNETTE-2024::How to apply::0"
+          ]
+        },
+        {
+          "qid": "Q02",
+          "tags": [
+            "rare-token"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 2,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-VIGNETTE::How to apply::0",
+            "RB-VIGNETTE-2024::How to apply::0",
+            "RB-ETATCIVIL::What the office issues::0",
+            "RB-ETATCIVIL::How to request::0",
+            "RB-BATIR::(intro)::0"
+          ]
+        },
+        {
+          "qid": "Q03",
+          "tags": [
+            "easy"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 2,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-ARRIVEE::Deadline::0",
+            "RB-ARRIVEE::What happens next::0",
+            "RB-ARRIVEE::Who must declare::0",
+            "RB-ARRIVEE::Documents to bring::0",
+            "RB-ARRIVEE::Opening hours::0"
+          ]
+        },
+        {
+          "qid": "Q04",
+          "tags": [
+            "vocabulary"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-DECHETS::Green waste::0",
+            "RB-DECHETS::Bins issued to each household::0",
+            "RB-DECHETS::Collection calendar::0",
+            "RB-DECHETS::Bulky waste on request::0",
+            "RB-HIVER::Grit bins::0"
+          ]
+        },
+        {
+          "qid": "Q05",
+          "tags": [
+            "multi-document"
+          ],
+          "answerable": true,
+          "dense_rank": 11,
+          "dense_recall": 0.0,
+          "keyword_rank": 14,
+          "keyword_recall": 0.0,
+          "top5": [
+            "RB-ARRIVEE::Who must declare::0",
+            "RB-ARRIVEE::(intro)::0",
+            "RB-TRANSPORT::The communal shuttle::0",
+            "RB-TRANSPORT::(intro)::0",
+            "RB-ARRIVEE::Who must declare::1"
+          ]
+        },
+        {
+          "qid": "Q06",
+          "tags": [
+            "negation"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 3,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-TRANSPORT::Fares::0",
+            "RB-TRANSPORT::The communal shuttle::0",
+            "RB-TRANSPORT::Accessibility::0",
+            "RB-TRANSPORT::School transport::0",
+            "RB-TAXES::Overview::0"
+          ]
+        },
+        {
+          "qid": "Q07",
+          "tags": [
+            "easy"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-CSA::Documents required::0",
+            "RB-CSA::Where to apply::0",
+            "RB-CSA::What the voucher covers::0",
+            "RB-CSA::Who can apply::0",
+            "RB-CSA::Renewal::0"
+          ]
+        },
+        {
+          "qid": "Q08",
+          "tags": [
+            "numeric"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-BATIR::When a permit is required::0",
+            "RB-BATIR::When a permit is not required::0",
+            "RB-BATIR::How to apply::0",
+            "RB-BATIR::Fees::0",
+            "RB-BATIR::(intro)::0"
+          ]
+        },
+        {
+          "qid": "Q09",
+          "tags": [
+            "distractor"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-ETATCIVIL::Fees::0",
+            "RB-ETATCIVIL::Who may request a certificate::0",
+            "RB-ETATCIVIL::Marriage::0",
+            "RB-ETATCIVIL::What the office issues::0",
+            "RB-CSA::Documents required::0"
+          ]
+        },
+        {
+          "qid": "Q10",
+          "tags": [
+            "easy"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall": 1.0,
+          "top5": [
+            "RB-HIVER::Obligations of residents::0",
+            "RB-HIVER::Grit bins::0",
+            "RB-HIVER::What the commune clears::0",
+            "RB-HIVER::Reporting a problem::0",
+            "RB-HIVER::(intro)::0"
+          ]
+        },
+        {
+          "qid": "Q11",
+          "tags": [
+            "easy"
+          ],
+          "answerable": true,
+          "dense_rank": 1,
+          "dense_recall": 1.0,
+          "keyword_rank": 26,
+          "keyword_recall": 0.0,
+          "top5": [
+            "RB-TAXES::Dog tax::0",
+            "RB-ARRIVEE::Deadline::0",
+            "RB-ARRIVEE::Who must declare::0",
+            "RB-ARRIVEE::Who must declare::1",
+            "RB-ARRIVEE::Documents to bring::0"
+          ]
+        },
+        {
+          "qid": "Q12",
+          "tags": [
+            "unanswerable"
+          ],
+          "answerable": false,
+          "dense_rank": null,
+          "dense_recall": 0.0,
+          "keyword_rank": null,
+          "keyword_recall": 0.0,
+          "top5": [
+            "RB-TRANSPORT::Fares::0",
+            "RB-TRANSPORT::Accessibility::0",
+            "RB-VIGNETTE::Zones::0",
+            "RB-VIGNETTE-2024::Zones::0",
+            "RB-TRANSPORT::The communal shuttle::0"
+          ]
+        }
+      ]
+    }
+  }
+}

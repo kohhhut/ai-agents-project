@@ -540,6 +540,108 @@ What I would tell the resident, honestly: it is deleted from memory and will not
 - Concurrent writes from two instances: not tested; the store rewrites the whole file, so a lost write is likely.
 - The memory-off agent was never pushed to ask; a prompt that forbids inventing details might change entry 4. One task, three identical runs, is thin evidence.
 
+## Week 7
+
+**Run conditions.** embedding model: nomic-embed-text:latest (Ollama, local) | dimensionality: 768 | chunk size: 600 characters | overlap: 80 | k: 5 | store: Chroma 1.5.9, in memory, cosine | MacBook Air M4, 16 GB | date: 2026-12-10 | table from: my own index (`labs/week07/starter/01_retrieve.py`, `artifacts/week07_retrieval.json`); run twice, identical tables. The course recording (2026-08-11) is quoted where it differs.
+
+### 1. The chunker
+
+Each document is first split at its `## ` headings, then each section is cut into pieces of 600 characters with 80 characters of overlap (stride 520). Every chunk carries its `doc_id` and section, and the document title and section heading are prepended to its text. A tail piece that would lie entirely inside the previous chunk's overlap is not emitted, which is why I get 84 chunks where the recording has 95.
+
+size 600, overlap 80, because the sections of this corpus are short (56 sections, median 593 characters, 29 of them fit in 600, the longest is 1224), so 600 characters is about one or two paragraphs: one chunk holds one whole rule (a deadline, a fee) and usually a whole section. The 80-character overlap is there so a sentence on a boundary is not lost from both neighbours, while keeping chunks from being near-duplicates of each other. Not yet checked against other sizes (the sweep is deferred).
+
+### 2. The index
+
+84 chunks, 768 dimensions, 1.4 to 1.9 seconds for one full indexing run (chunk + embed in batches of 32 + add to Chroma; three runs: 1.85, 1.59, 1.39 s).
+
+### 3. The table
+
+Rank of the first gold chunk (1 = top), and section-level recall at 5 for dense. Recall at 20 and precision at 5 are not used: on 84 chunks they cannot vary (see the brief's warning).
+
+| qid | dense rank | keyword rank | recall@5 | tags |
+|---|---|---|---|---|
+| Q01 | 1 | 3 | 1.00 | distractor, superseded |
+| Q02 | 1 | 1 | 1.00 | rare-token |
+| Q03 | 1 | 1 | 1.00 | easy |
+| Q04 | 1 | 1 | 1.00 | vocabulary |
+| Q05 | 11 | 15 | 0.00 | multi-document |
+| Q06 | 1 | 3 | 1.00 | negation |
+| Q07 | 1 | 1 | 1.00 | easy |
+| Q08 | 1 | 1 | 1.00 | numeric |
+| Q09 | 1 | 1 | 1.00 | distractor |
+| Q10 | 1 | 1 | 1.00 | easy |
+| Q11 | 1 | 33 | 1.00 | easy |
+| Q12 | unanswerable | – | – | unanswerable |
+
+Dense puts a gold chunk in the top 5 on 10 of 11 answerable questions. Dense beats keyword on 4 (Q01, Q06, Q11, Q05), keyword beats dense on none.
+
+Dense beats keyword by the most on **Q11** ("By when must I declare my dog to the commune?"): rank 1 against 33. The section says "must be **declared** to the **communal** administration"; my keyword scorer has no stemming, so of the question's words only "dog" matches, while the arrival document matches "declare" and "commune" literally and outranks it. Meaning beats words because the question and the answer use different forms of the same words.
+
+Q12 (unanswerable) still returns k chunks from dense (top: `RB-TRANSPORT::Fares`). Retrieval cannot say "I don't know"; that has to come from a threshold or from the generation step, neither of which exists yet.
+
+### 4. Good pipeline, or easy task?
+
+Rank one on ten of eleven is evidence that the task is easy, not that my pipeline is good: ten short documents, mostly one gold section per question, and question wording close to the section headings, so almost any retriever finds them; the one hard question (Q05) is the only one that tells retrievers apart, and both fail it.
+
+### 5. The question that fails on both
+
+Question: Q05, "I have just moved to Remerbaach and I own a car. What do I have to do at the commune?" Dense rank 11, keyword rank 15, recall at 5 = 0.
+
+Why it fails: the question needs two sections from two documents (`RB-ARRIVEE::Deadline` and `RB-VIGNETTE::How to apply`), but it is embedded as one vector. The "just moved" half dominates: dense's top 5 are all arrival or transport chunks (Who must declare, intro, Documents to bring, the shuttle) but not the Deadline section. The "own a car" half never reaches the vignette: the question says "car", the document says "residential parking vignette", and the link between the two is an inference (a car → you need to park → vignette), not a similarity. Keyword search fails the same way, filling its top 5 with arrival chunks and document intros.
+
+Would any chunk size fix it? No, because the two gold sections are in different documents and my chunker never crosses a section boundary, let alone a document; a bigger chunk only makes each arrival chunk more "about moving in", and the vignette part needs a different query, not a different chunk. The fix is on the query side: split the question into two and retrieve for each (the stretch exercise, not done).
+
+### 6. The gold-set correction
+
+The note said: "The query carries the string RB-1140b. Rare, exact, and semantically empty, so dense retrieval is the wrong tool for it and keyword search is the right one."
+
+My measurement said: dense ranks the gold chunk **first** on Q02. Keyword also ranks it first in my run, but only because my tokenizer keeps the hyphenated `rb-1140b` as one token; the recording's keyword scorer put it at rank 14. So keyword at best ties; it does not win. What dense does get wrong is the second place: the superseded `RB-VIGNETTE-2024::How to apply` (form RB-1140a) at rank 2.
+
+The corrected note (in `labs/week07/starter/goldset.py`, with a dated comment):
+
+"The query carries the string RB-1140b. Measured, dense retrieval does not lose on this rare token: it ranks the gold chunk first, and the form name plus the word 'form' are enough. Keyword search only ties if the tokenizer keeps the hyphenated token whole. The real risk is the superseded page with the near-identical RB-1140a: dense ranks it second, right behind the gold chunk."
+
+What it cost to find: one run of the scorer, about 4 seconds, no model call. Not finding it would have meant a stretch exercise (and my own design notes) built on a false premise.
+
+### The gold set
+
+`artifacts/goldset.json` now holds 58 cases: 46 from earlier weeks and the 12 retrieval questions Q01 to Q12 (Q12 with `must_refuse`).
+
+### Homework: the chunk sweep
+
+Same corpus, gold set, overlap 80 and k 5; three sizes (`labs/week07/starter/02_sweep.py`, `artifacts/week07_sweep.json`, 2026-12-10). Cells are dense rank / keyword rank / recall@5.
+
+| qid | 300 (161 chunks) | 600 (84 chunks) | 1200 (57 chunks) |
+|---|---|---|---|
+| Q01 | 1 / 4 / 1.00 | 1 / 3 / 1.00 | 1 / 4 / 1.00 |
+| Q02 | 1 / 2 / 1.00 | 1 / 1 / 1.00 | 1 / 2 / 1.00 |
+| Q03 | 1 / 1 / 1.00 | 1 / 1 / 1.00 | 1 / 2 / 1.00 |
+| Q05 | 15 / 14 / 0.00 | 11 / 15 / 0.00 | 11 / 14 / 0.00 |
+| Q11 | 1 / 49 / 1.00 | 1 / 33 / 1.00 | 1 / 26 / 1.00 |
+| Q04, Q06 to Q10 | unchanged at every size | | |
+
+Questions that moved: Q01, Q02, Q03, Q05, Q11. For dense retrieval only **Q05** moved (rank 15 at 300, 11 at 600 and 1200), and it stays outside the top 5 at every size: this confirms entry 5, no chunk size fixes it. Everything else that moved is keyword rank. Q11's keyword rank improves as chunks grow (49 → 33 → 26), because a bigger chunk of the dog-tax section carries more of the question's words; Q02's keyword tie at 600 is luck of where the cut falls (rank 2 at the other sizes). Recall at 5 did not change for any question, so on this gold set 600 is not shown to be better than 300 or 1200; it is not worse either, and I keep it.
+
+### Homework: wired into memory
+
+`MemoryStore.search(subject, query, k)` (now in `app/memory.py`; `app/` holds the copied `chunking.py`, `corpus_loader.py`, `retrieval.py`, and the corpus is in `corpus/`) uses dense retrieval with the chunker above; the signature did not change. It ranks two kinds of candidates together by cosine distance: the subject's own remembered facts, filtered to that subject first as in week 6, and the shared commune documents. Proof:
+
+`python -m app.run --subject "A. Muller" "How do I register a new address?"` → `memory.search(subject='A. Muller', k=5) in 2238 ms: 5 hits` (top hit `RB-VIGNETTE::How to apply`, then `RB-ARRIVEE::What happens next`, `RB-ARRIVEE::Who must declare`, and at rank 5 the superseded `RB-VIGNETTE-2024`).
+
+With "What is broken in my flat?", A. Muller gets their own fact (`fact-0001`, the heater) first; B. Okafor gets only documents, so the subject boundary still holds after the change. The 2 seconds are mostly building the corpus index once per process.
+
+Two things got worse: the "newer fact first" rule from week 6 now only breaks exact ties in distance, so a contradicting newer fact is no longer guaranteed to rank above the older one (the date is still on the line); and a superseded document can be returned to a resident, as above.
+
+### What my retrieval measurement still cannot tell me
+
+Whether the retrieved chunk is enough for the model to give a correct answer: there is no generation step, so a gold chunk at rank 1 says nothing about the answer the resident would get, and with 11 easy questions it says little about questions real residents would ask.
+
+### Deferred
+
+- The stretch exercises (splitting Q05 into two queries; the keyword/dense tie): not done.
+- No relevance threshold, so Q12 still gets 5 confident-looking chunks, and a superseded page can reach a resident.
+- The week 6 MCP server still imports the week 6 (keyword) store from `labs/week06_memory_mcp_a2a/`, not `app/memory.py`.
+
 # AI assistance
 
 Using assistants is allowed by the brief; this section names which and for what. Every number in this report comes from a run on my machine and is backed by a file in `artifacts/`.
@@ -547,3 +649,4 @@ Using assistants is allowed by the brief; this section names which and for what.
 - Weeks 1 to 4: Claude (Anthropic) was the only assistant I used. I did not keep a per-week record of what it did in those weeks, so I cannot be more specific than that; from week 5 on it is recorded below, week by week. [My teammate adds her own declaration.]
 - Week 5: Claude (Claude Code, Opus 5.5) wrote the code for TODOs 1, 2, 3 and 5 in `agents.py`, the failure handling in `agents.py` and `01_compare.py`, and `02_checks.py`; ran the scripts; and drafted this week's section from the run outputs and from my answers. The decisions recorded here (repair once then refuse; ship B, not C; skip task B) are mine. Claude also found that the runs used Ollama's default temperature rather than 0.
 - Week 6: Claude (Claude Code, Opus 5.5) wrote the code for TODOs 1 to 7 (`memory.py`, `mcp_server.py`, `01_mcp_client.py`, `02_stateless.py`) and the measurement script `04_memory_measure.py`; ran all scripts; and drafted this week's section from the run outputs. The three design choices (sequential fact handle, keep both on conflict, expiry after N days) are mine, as are the reasons marked as mine.
+- Week 7: Claude (Claude Code, Opus 5.5) wrote the code for TODOs 1 to 3 (`chunking.py`, `metrics.py`, `retrieval.py`) and the Q02 note correction in `goldset.py` (TODO 5); ran the scorer and the timing; did the homework (the sweep script `02_sweep.py`, and wiring dense retrieval into `MemoryStore.search` in `app/`, including the choice to rank facts and documents together); and drafted this week's section, including the diagnoses of Q05 and Q11, from the run outputs. The chunker reason is mine.
