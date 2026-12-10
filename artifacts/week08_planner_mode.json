@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-10T20:56:12+00:00",
+  "model": "qwen2.5:7b",
+  "temperature": 0.0,
+  "rows": [
+    {
+      "mode": "tool",
+      "question": "Which form do I use to change the bank details on my waste collection invoice?",
+      "valid_output": false,
+      "plan_ok": false,
+      "error": "Exceeded maximum output retries (3)"
+    },
+    {
+      "mode": "tool",
+      "question": "How much is the annual fee for a 240 litre bin collected weekly?",
+      "valid_output": false,
+      "plan_ok": false,
+      "error": "Exceeded maximum output retries (3)"
+    },
+    {
+      "mode": "tool",
+      "question": "When is the recycling centre open on Saturdays?",
+      "valid_output": false,
+      "plan_ok": false,
+      "error": "Exceeded maximum output retries (3)"
+    },
+    {
+      "mode": "prompted",
+      "question": "Which form do I use to change the bank details on my waste collection invoice?",
+      "valid_output": true,
+      "plan_ok": true,
+      "problems": [],
+      "steps": [
+        "search_services handbook for the form name related to changing bank details on waste collection invoices.",
+        "inform the resident about the form found in the handbook."
+      ]
+    },
+    {
+      "mode": "prompted",
+      "question": "How much is the annual fee for a 240 litre bin collected weekly?",
+      "valid_output": true,
+      "plan_ok": true,
+      "problems": [],
+      "steps": [
+        "search_services for the annual fee details of the 240 litre bin collected weekly",
+        "compute the annual fee if not directly provided, using the weekly fee and number of weeks in a year"
+      ]
+    },
+    {
+      "mode": "prompted",
+      "question": "When is the recycling centre open on Saturdays?",
+      "valid_output": true,
+      "plan_ok": true,
+      "problems": [],
+      "steps": [
+        "search_services handbook for recycling center hours on Saturdays",
+        "compute if the given hours include the current Saturday"
+      ]
+    }
+  ]
+}

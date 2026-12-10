@@ -288,6 +288,8 @@ Week 2 extractor wired behind the request route (homework). A live rerun with a 
 | search_services | "Do NOT use it for arithmetic, translation, or individual reference numbers" stops the model from searching for "26 times 8.50" and then doing the sum in its head instead of calling compute. The empty-list clause ("say so, name the service, never invent a figure") is aimed at T-10. |
 | compute | The expression may NOT contain units, words, currency symbols or variable names, so the input stays a pure arithmetic string that the whitelist evaluator accepts. A malformed call fails with a clear error instead of executing anything else. |
 
+**Correction, added 2026-12-10.** The two tool descriptions above are not my own writing: `labs/week04/starter/tools.py`, which `app/tools.py` now copies, is the course's week 4 reference solution file (its docstring says "Week 4 reference solution"). All week 4 measurements ran with those descriptions. I found this while assembling the application in week 8 (its test `test_no_stub_reaches_into_a_solution_folder` fails on that file) and chose to declare it rather than hide it; the test is left failing on purpose as a visible reminder.
+
 I did not ablate these clauses one by one, so the effects above are design intent, not measured results. One clause turned out to be unreachable: the empty-list rule can only fire when the search returns nothing, but the matcher returns the top_k documents with any token overlap. For T-10 the query "dog registration fee annual" returned WASTE-03, BUILD-01 and POP-01 (matching on "fee" and "annual"), so the model never saw an empty list.
 
 ### 2. The three caps
@@ -642,6 +644,70 @@ Whether the retrieved chunk is enough for the model to give a correct answer: th
 - No relevance threshold, so Q12 still gets 5 confident-looking chunks, and a superseded page can reach a resident.
 - The week 6 MCP server still imports the week 6 (keyword) store from `labs/week06_memory_mcp_a2a/`, not `app/memory.py`.
 
+## Week 8
+
+**Run conditions.** fault seed: 42 | attempts: 3 | base delay: 0.02 s in the fault matrix, 0.05 s in the graph | max elapsed: 3.0 s | jitter: full (uniform 0 to the delay) | LangGraph 1.3.2, langgraph-checkpoint 4.3.2, langgraph-checkpoint-sqlite 3.2.0 | OpenTelemetry SDK 1.46.1 | no model in blocks 1 to 3 (offline tools) | date: 2026-12-10 | evidence: `artifacts/week08_faults_baseline.json`, `week08_faults_hardened.json`, `week08_approval_{approve,reject,edit,timeout}.json`, `week08_duplicate.json`, `week08_otel_spans.json`.
+
+### 1. Which errors are retryable
+
+Retryable: `ToolTimeout`, `RateLimited`, `ServerError` (the upstream is having a moment). In the application also the openai SDK's transient errors from Ollama (`APITimeoutError`, `APIConnectionError`, `RateLimitError`, `InternalServerError`), matched by name in `app/retry.py`.
+
+Deliberately NOT retryable: `ContractDrift`, because the call succeeded and the response is valid but has a renamed field; a retry gets the same wrong shape again, faster, and then reports a failure that never happened. Also not retried: anything unknown (a bug is hidden by retrying it) and an authentication error (a 401 retried is a broken credential made slow, or a locked account). Measured: on the drift fault the fees step reports **1 attempt**, not 3.
+
+### 2. The fault matrix
+
+Each of the 8 faults fired on every call of both tools (`01_survive.py`, seed 42):
+
+| | correct | WRONG | degraded | failed |
+|---|---|---|---|---|
+| baseline (1 attempt, no fallback, no validation) | 1 | 0 | 2 | 5 |
+| hardened (3 attempts, fallback for search, `validate_fee`) | 2 | 0 | 5 | 1 |
+
+What hardening actually bought: not more correct answers (+1, the flaky fault, fixed by a retry) but **failed 5 → 1**: timeout, rate limit and server error now get the cached keyword fallback for search and an answer that says the fee is missing, instead of nothing. WRONG is 0 in both, but in the baseline that is only because the scorer reads `fee_eur`: a pipeline that printed whatever number came back would show the drifted fee as an answer. The one remaining failure is the empty fault (entry 3). One thing the matrix hides: on the malformed fault the search "succeeds" in `01_survive.py` with an HTML error page as its passage, because that script passes no validator to search; the graph (`graph.py`) validates passages and degrades instead.
+
+### 3. The empty result
+
+An empty result is not an error. My pipeline treats it as **a partial answer that says so**: the answer is marked degraded and the text the resident reads says the handbook does not cover this topic and gives the help desk number; nothing is answered from the empty result. Because an answer built from nothing is an invented answer, which is exactly what memory-off did in week 6 (it made up a repair).
+
+### 4. The gate
+
+Gated step: **submit** (submitting the case), in the lab graph and in the application. The others are not gated because they only read (search, fee lookup, drafting the answer): they change nothing outside the system, a mistake there can be retried or corrected, and their results are shown to the approver in the gate payload anyway. A gate on every step would train the approver to click "ok" without looking.
+
+Demonstrated from two processes (`02_gate.py start`, then `resume` in a new process): reject → not submitted; approve → submitted; edit → submitted with the **edited** fee (60.0 → 55.0, recorded in `changed` in `week08_approval_edit.json`). In the application: `python -m app.run --route request "The badge reader at the town hall is broken."` pauses at the gate (`outcome blocked`, verdict `pending`), and `python -m app.graph resume <case> edit '<json>'` from another process submits the edited record to `artifacts/submitted_cases.jsonl`.
+
+An unanswered approval after the timeout (24 h; in batch mode immediately): **not submitted, held for a person** (verdict `timeout`). Proven: a run paused 3.8 s with a 2 s timeout was resumed by the sweeper with `gate:timeout:system:approval-timeout`, submitted False; with the 24 h timeout it kept waiting. `python -m app.run --batch` (58 cases, unattended) finished without waiting for anyone: ok 45, blocked 13. That protects the resident and the commune from a case submitted with data nobody checked; the cost is that the case waits longer.
+
+The approval payload carries the action, the case id, the exact arguments, the evidence (the extracted quote and the retrieved passages), `degraded` and `missing`, and deliberately does not carry any summary written by a model, because the model whose output is being checked would also be writing the account of it.
+
+### 5. The duplicate the state does not show
+
+I put a side effect above the interrupt (`05_duplicate.py`: the gated node appends a "wrote case file" line to `artifacts/week08_outbox.log` before `interrupt()`). It executed **2** times (once in the start process, once on resume in the second process). The recorded state showed it **0** times: `side_effects` holds only `SUBMITTED RB-2026-0099`.
+
+What that means for anything my gated node does before it asks: it must only read. A write above the interrupt happens once per run and once more per resume, and the checkpoint will not show it. In `app/graph.py` the only write (appending the submitted case) is below the interrupt.
+
+### Homework
+
+- Timeout on an unanswered approval: done and proven (entry 4; `02_gate.py expire`, `python -m app.graph expire`).
+- One trace with a retry, a fallback and the gate (`04_otel.py`, `week08_otel_spans.json`; search timing out every time, fees failing once): `node.gather` holds three `tool.search` spans in ERROR (`ToolTimeout`) and then `tool.keyword_fallback (FALLBACK)`; `node.price` holds one `tool.fees` in ERROR (`ServerError`) and one OK (a retry); `node.submit (GATE)` appears twice, first "PAUSED at interrupt()", then `gate:approve:a.muller`.
+- What my fault harness cannot simulate: a model that fails while looking fine (a well-formed answer with a wrong fact), and two people resuming the same paused case at the same time; it breaks one offline tool at a time, deterministically, in one process.
+
+### Wiring weeks 2 to 8 into `app/`
+
+`python -m app.run --stages`: extract, route, agent, plan, memory, mcp, retry, gate built; vision and checks (week 9) still stubs. Choices made while wiring:
+
+- Week 2: the shipped prompt is few-shot (DECISIONS week 2, entry 6), pasted into `app/extractor.py` as `SYSTEM`.
+- Week 3: the router is kept, for the specialist guarantees (week 3, entry 6).
+- Week 5: planner without reviewer, as week 5 shipped B; `review` returns None ("not reviewed") on purpose. The planner had to change: with pydantic-ai's default tool-call output, qwen2.5:7b gave **no valid plan on 3/3** help-desk questions (`Exceeded maximum output retries`); with `PromptedOutput` (the plan as JSON text) **3/3** valid plans that pass `validate_plan` (`labs/week08/starter/03_planner_mode.py`, `artifacts/week08_planner_mode.json`, temperature 0). My guess, not tested: the prompt names the tools, and the model tries to call them instead of returning the plan.
+- Weeks 6 and 7: `MemoryStore.search` is the dense version from week 7 (facts + documents ranked together).
+- Week 8: policies as in `app/pipeline.py` (search 3 attempts / 3 s / degrade; agent 2 attempts / 60 s / degrade).
+- Three skeleton tests that assert "every stage is still a stub" are skipped, since the stages are now built. `test_no_stub_reaches_into_a_solution_folder` fails on `app/tools.py` (week 4 correction above).
+
+### Deferred
+
+- The stretch (a test asserting the gate fired with no human present; the write above the interrupt was done, entry 5).
+- No authorization on who may resume a case: anyone who can run `python -m app.graph resume` can approve.
+- Two instances resuming the same case at once: not tested.
+
 # AI assistance
 
 Using assistants is allowed by the brief; this section names which and for what. Every number in this report comes from a run on my machine and is backed by a file in `artifacts/`.
@@ -650,3 +716,4 @@ Using assistants is allowed by the brief; this section names which and for what.
 - Week 5: Claude (Claude Code, Opus 5.5) wrote the code for TODOs 1, 2, 3 and 5 in `agents.py`, the failure handling in `agents.py` and `01_compare.py`, and `02_checks.py`; ran the scripts; and drafted this week's section from the run outputs and from my answers. The decisions recorded here (repair once then refuse; ship B, not C; skip task B) are mine. Claude also found that the runs used Ollama's default temperature rather than 0.
 - Week 6: Claude (Claude Code, Opus 5.5) wrote the code for TODOs 1 to 7 (`memory.py`, `mcp_server.py`, `01_mcp_client.py`, `02_stateless.py`) and the measurement script `04_memory_measure.py`; ran all scripts; and drafted this week's section from the run outputs. The three design choices (sequential fact handle, keep both on conflict, expiry after N days) are mine, as are the reasons marked as mine.
 - Week 7: Claude (Claude Code, Opus 5.5) wrote the code for TODOs 1 to 3 (`chunking.py`, `metrics.py`, `retrieval.py`) and the Q02 note correction in `goldset.py` (TODO 5); ran the scorer and the timing; did the homework (the sweep script `02_sweep.py`, and wiring dense retrieval into `MemoryStore.search` in `app/`, including the choice to rank facts and documents together); and drafted this week's section, including the diagnoses of Q05 and Q11, from the run outputs. The chunker reason is mine.
+- Week 8: Claude (Claude Code, Opus 5.5) assembled `app/` from the course skeleton and my weeks 2 to 7 (including the week 5 planner rewritten for the help desk and the planner output-mode measurement), wrote TODOs 1 to 5 (`retry.py`, `graph.py`), the homework scripts (`02_gate.py` timeout and change record, `04_otel.py`, `05_duplicate.py`), `app/graph.py`, ran everything, and drafted this week's section. The decisions (empty result → partial answer that says so; gate only on submit because the rest only reads; unanswered approval → not submitted) are mine. Claude also found that week 4's `tools.py` is the course reference solution; declaring it was my decision.

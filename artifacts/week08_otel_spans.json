@@ -1,0 +1,124 @@
+{
+  "faults": "search:timeout@1.0,fees:flaky@1.0",
+  "seed": 42,
+  "submitted": true,
+  "spans": [
+    {
+      "name": "request RB-2026-0042",
+      "depth": 0,
+      "status": "UNSET",
+      "ms": 128.37,
+      "events": [
+        "gate paused: interrupt raised"
+      ],
+      "errors": []
+    },
+    {
+      "name": "node.gather",
+      "depth": 1,
+      "status": "UNSET",
+      "ms": 93.14,
+      "events": [
+        "search:fallback:x3",
+        "search:fallback"
+      ],
+      "errors": []
+    },
+    {
+      "name": "tool.search",
+      "depth": 2,
+      "status": "ERROR",
+      "ms": 2.0,
+      "events": [],
+      "errors": [
+        "faults.ToolTimeout"
+      ]
+    },
+    {
+      "name": "tool.search",
+      "depth": 2,
+      "status": "ERROR",
+      "ms": 0.21,
+      "events": [],
+      "errors": [
+        "faults.ToolTimeout"
+      ]
+    },
+    {
+      "name": "tool.search",
+      "depth": 2,
+      "status": "ERROR",
+      "ms": 0.29,
+      "events": [],
+      "errors": [
+        "faults.ToolTimeout"
+      ]
+    },
+    {
+      "name": "tool.keyword_fallback (FALLBACK)",
+      "depth": 2,
+      "status": "UNSET",
+      "ms": 0.01,
+      "events": [],
+      "errors": []
+    },
+    {
+      "name": "node.price",
+      "depth": 1,
+      "status": "UNSET",
+      "ms": 30.72,
+      "events": [
+        "fees:ok:x2"
+      ],
+      "errors": []
+    },
+    {
+      "name": "tool.fees",
+      "depth": 2,
+      "status": "ERROR",
+      "ms": 0.39,
+      "events": [],
+      "errors": [
+        "faults.ServerError"
+      ]
+    },
+    {
+      "name": "tool.fees",
+      "depth": 2,
+      "status": "UNSET",
+      "ms": 0.02,
+      "events": [],
+      "errors": []
+    },
+    {
+      "name": "node.draft",
+      "depth": 1,
+      "status": "UNSET",
+      "ms": 0.02,
+      "events": [
+        "draft"
+      ],
+      "errors": []
+    },
+    {
+      "name": "node.submit (GATE)",
+      "depth": 1,
+      "status": "UNSET",
+      "ms": 0.04,
+      "events": [
+        "PAUSED at interrupt(), waiting for a person"
+      ],
+      "errors": []
+    },
+    {
+      "name": "node.submit (GATE)",
+      "depth": 1,
+      "status": "UNSET",
+      "ms": 0.03,
+      "events": [
+        "gate:approve:a.muller"
+      ],
+      "errors": []
+    }
+  ]
+}

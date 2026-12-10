@@ -19,7 +19,8 @@ The brief is in [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md), the rubric in [`PROJECT_
 6. [x] Week 6 code (TODO 1–7), wire test, measurements, DECISIONS draft.
 7. [x] Week 6 DECISIONS placeholders filled with the user's answers (retention 90 days; forget: tell honestly + keep personal facts out of traces). Committed and pushed (`36c2370`).
 8. [x] Week 7 incl. homework (sweep, wired into `app/memory.py`), committed + pushed.
-9. [ ] Weeks 8–13, then week 14 (`check_submission.py --strict`).
+9. [x] Week 8 incl. homework + app/ assembled (weeks 2–8 built).
+10. [ ] Weeks 9–13: materials not in the repo yet (only week08 + app_skeleton arrived)., then week 14 (`check_submission.py --strict`).
 
 ## Blockers
 
@@ -47,7 +48,7 @@ Legend: ✅ done · 🟡 partial · ⬜ not started
 | 5 | Pydantic AI; planner / executor / reviewer, 3 architectures on a toy bug-fix | ✅ | ✅ `week05_*.json` | ✅ | ⬜ |
 | 6 | memory store, stateless MCP server, A2A demo | ✅ (no homework) | ✅ `week06_*.json`, `memory_store.json` | ✅ | ✅ |
 | 7 | RAG retrieval: chunk, embed (Chroma), dense vs keyword, rank-of-first-gold | ✅ + homework | ✅ `week07_retrieval.json`, `week07_sweep.json`, gold set 58 | ✅ | ✅ |
-| 8 | ? | ⬜ | ⬜ | ⬜ | ⬜ |
+| 8 | retries/degrade, LangGraph approval gate, app/ assembled | ✅ + homework | ✅ `week08_*.json` | ✅ | ✅ |
 | 9 | ? (vision, multimodal failure modes — per rubric) | ⬜ | ⬜ | ⬜ | ⬜ |
 | 10 | ? | ⬜ | ⬜ | ⬜ | ⬜ |
 | 11 | ? (guardrails in code, per DECISIONS wk 4) | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -132,6 +133,11 @@ Biggest criteria: architecture (4), evaluation (4), guardrails/red team (4).
 ## Session log
 
 Newest first. One short entry per session: what was done, what was decided.
+
+### 2026-12-10 (evening)
+- Assembled `app/` from `app_skeleton/` (weeks 2–8 built; vision/checks stubs). Planner needed `PromptedOutput` (tool output 0/3 valid plans, prompted 3/3).
+- Week 8 done incl. homework: matrix baseline failed 5 → hardened 1, WRONG 0; gate approve/reject/edit from 2nd process; timeout → not submitted; duplicate above interrupt 2 executed / 0 in state; OTel trace. Batch 58 cases unattended: ok 45, blocked 13.
+- Found: week 4 `tools.py` is the course reference solution. User chose to keep it and declare it (correction note in DECISIONS wk 4). `test_no_stub_reaches_into_a_solution_folder` left failing on purpose.
 
 ### 2026-12-10 (later)
 - Week 7 (no homework/extras): chromadb 1.5.9; chunker 600/80 → 84 chunks; dense 10/11 at rank 1; Q05 fails both (11/15); Q11 dense 1 vs keyword 33 (no stemming); Q02 note corrected (dense rank 1). Gold set 58. User's chunker reason: short sections + overlap for boundaries.

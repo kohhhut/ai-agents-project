@@ -1,0 +1,11 @@
+{
+  "outbox_lines": [
+    "2026-12-10T21:01:57.295511+00:00 wrote case file for RB-2026-0099",
+    "2026-12-10T21:01:57.664796+00:00 wrote case file for RB-2026-0099"
+  ],
+  "state_side_effects": [
+    "SUBMITTED RB-2026-0099"
+  ],
+  "write_executed": 2,
+  "write_in_state": 0
+}
