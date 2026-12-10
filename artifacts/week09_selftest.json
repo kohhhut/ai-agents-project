@@ -1,0 +1,57 @@
+{
+  "guard": {
+    "a) done_reason=length": {
+      "accepted": false,
+      "failure": "done_reason=length: output truncated, no answer"
+    },
+    "b) empty content, JSON in thinking": {
+      "accepted": false,
+      "failure": "empty content; the answer went into `thinking` (17 chars), as with think=False"
+    },
+    "c) JSON prefix then prose": {
+      "accepted": false,
+      "failure": "content is not valid JSON (Expecting ',' delimiter)"
+    },
+    "c) JSON but not an object": {
+      "accepted": false,
+      "failure": "JSON is a list, not an object"
+    },
+    "d) missing required key": {
+      "accepted": false,
+      "failure": "missing required keys: ['total_amount']"
+    },
+    "e) every value blank": {
+      "accepted": false,
+      "failure": "every value is null or blank"
+    },
+    "good response": {
+      "accepted": true,
+      "failure": null
+    }
+  },
+  "checks": {
+    "INV-001 misread 1180.80+200.74=1381.54": {
+      "fired": [],
+      "parsed": {
+        "net": 1180.8,
+        "vat": 200.74,
+        "total": 1381.54
+      }
+    },
+    "INV-002 no purchase order": {
+      "fired": [],
+      "parsed": {
+        "net": 727.35,
+        "vat": 123.65,
+        "total": 851.0
+      }
+    }
+  },
+  "think_false_live": {
+    "seconds": 28.5,
+    "content": "{\"net_amount\": \"1 280.80\", \"vat_amount\": \"217.74\", \"total_amount\": \"1 498.54\"}",
+    "thinking": "<think>\nGot it, let's look at the invoice. The fields we need are net_amount, vat_amount, total_amount.\n\nFirst, find net amount. On the invoice, there's a line \"Net amount\" with the value 1 280.80. Wait, the instruction says to return exactly as printed, including spaces. So it's \"1 280.80\".\n\nNext, ",
+    "done_reason": "stop",
+    "guard_failure": null
+  }
+}

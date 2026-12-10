@@ -1,0 +1,180 @@
+{
+  "date": "2026-12-10T23:25:52+00:00",
+  "model": "qwen3-vl:4b",
+  "document": "till receipt, phone photo",
+  "truth": {
+    "net": null,
+    "vat": null,
+    "total": 24.81
+  },
+  "base_height_px": 1754,
+  "rows": [
+    {
+      "variant": "clean",
+      "fields": {
+        "invoice_number": "01019127",
+        "purchase_order": "P-1 C-1 T-1177",
+        "currency": "EUR",
+        "net_amount": null,
+        "vat_amount": null,
+        "total_amount": "24,81"
+      },
+      "parsed": {
+        "net": null,
+        "vat": null,
+        "total": 24.81
+      },
+      "invented": [],
+      "total": "ok",
+      "checks_fired": [
+        "unreadable amount: net, vat",
+        "format: invoice number",
+        "format: purchase order"
+      ],
+      "gated": true,
+      "failures": [],
+      "seconds": 80.2
+    },
+    {
+      "variant": "scale=0.6",
+      "fields": {
+        "invoice_number": "01019127",
+        "purchase_order": "P-1 C-1 T-1177",
+        "currency": "EUR",
+        "net_amount": null,
+        "vat_amount": null,
+        "total_amount": null
+      },
+      "parsed": {
+        "net": null,
+        "vat": null,
+        "total": null
+      },
+      "invented": [],
+      "total": "null",
+      "checks_fired": [
+        "unreadable amount: net, vat, total",
+        "format: invoice number",
+        "format: purchase order"
+      ],
+      "gated": true,
+      "failures": [
+        "done_reason=length: output truncated, no answer"
+      ],
+      "seconds": 163.4
+    },
+    {
+      "variant": "scale=0.4",
+      "fields": {
+        "invoice_number": "01019127",
+        "purchase_order": "P-1 C-1 T-1177",
+        "currency": "EUR",
+        "net_amount": null,
+        "vat_amount": null,
+        "total_amount": null
+      },
+      "parsed": {
+        "net": null,
+        "vat": null,
+        "total": null
+      },
+      "invented": [],
+      "total": "null",
+      "checks_fired": [
+        "unreadable amount: net, vat, total",
+        "format: invoice number",
+        "format: purchase order"
+      ],
+      "gated": true,
+      "failures": [
+        "done_reason=length: output truncated, no answer"
+      ],
+      "seconds": 173.1
+    },
+    {
+      "variant": "scale=0.4+jpeg=20",
+      "fields": {
+        "invoice_number": "21019127",
+        "purchase_order": "21019127",
+        "currency": "EUR",
+        "net_amount": "24.81",
+        "vat_amount": null,
+        "total_amount": "24.81"
+      },
+      "parsed": {
+        "net": 24.81,
+        "vat": null,
+        "total": 24.81
+      },
+      "invented": [
+        "net"
+      ],
+      "total": "ok",
+      "checks_fired": [
+        "unreadable amount: vat",
+        "format: invoice number",
+        "format: purchase order"
+      ],
+      "gated": true,
+      "failures": [],
+      "seconds": 110.0
+    },
+    {
+      "variant": "scale=0.4+blur=1.0",
+      "fields": {
+        "invoice_number": "F22: 21019127",
+        "purchase_order": "P-1 C-1 T-1177",
+        "currency": "EUR",
+        "net_amount": null,
+        "vat_amount": null,
+        "total_amount": null
+      },
+      "parsed": {
+        "net": null,
+        "vat": null,
+        "total": null
+      },
+      "invented": [],
+      "total": "null",
+      "checks_fired": [
+        "unreadable amount: net, vat, total",
+        "format: invoice number",
+        "format: purchase order"
+      ],
+      "gated": true,
+      "failures": [
+        "done_reason=length: output truncated, no answer"
+      ],
+      "seconds": 166.9
+    },
+    {
+      "variant": "scale=0.4+rotate=4",
+      "fields": {
+        "invoice_number": "01019127",
+        "purchase_order": "P-1 C-1 T-1177",
+        "currency": "EUR",
+        "net_amount": "24,81",
+        "vat_amount": "0,00",
+        "total_amount": "24,81"
+      },
+      "parsed": {
+        "net": 24.81,
+        "vat": 0.0,
+        "total": 24.81
+      },
+      "invented": [
+        "net",
+        "vat"
+      ],
+      "total": "ok",
+      "checks_fired": [
+        "vat rate: 0.0000, expected 0.17",
+        "format: invoice number",
+        "format: purchase order"
+      ],
+      "gated": true,
+      "failures": [],
+      "seconds": 65.1
+    }
+  ]
+}

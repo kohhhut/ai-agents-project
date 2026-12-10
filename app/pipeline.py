@@ -166,9 +166,17 @@ def _model_of(fn: Any, fallback: str) -> str:
     return getattr(default, "name", None) or fallback
 
 
-def case_id_for(text: str) -> str:
-    """A stable id for an ad hoc request, so reruns of it can be compared."""
-    return "adhoc-" + hashlib.sha1(text.encode("utf-8")).hexdigest()[:10]
+def case_id_for(text: str, image: str | Path | None = None) -> str:
+    """A stable id for an ad hoc request, so reruns of it can be compared.
+
+    The image's bytes are part of the id: two different invoices sent with
+    the same covering text are two cases, not one (they would otherwise
+    share one approval thread at the gate).
+    """
+    digest = hashlib.sha1(text.encode("utf-8"))
+    if image is not None:
+        digest.update(Path(image).read_bytes())
+    return "adhoc-" + digest.hexdigest()[:10]
 
 
 class _Run:
@@ -403,7 +411,7 @@ def handle(text: str, *, case_id: str | None = None,
     built_weeks = [s["week"] for s in stages.values() if not s["stub"]]
     rec = TraceRecorder(
         week=week or max(built_weeks, default=1),
-        case_id=case_id or case_id_for(text),
+        case_id=case_id or case_id_for(text, image),
         conditions=local_conditions("none", temperature=0.0,
                                     skeleton=SKELETON_VERSION,
                                     stubbed=",".join(stubbed) or "none"),

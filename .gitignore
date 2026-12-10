@@ -7,3 +7,6 @@ __pycache__/
 .pytest_cache/
 .venv.nosync/
 .venv.old/
+
+# Week 9 own photo: personal data (shop, time, card digits), never commit
+labs/week09/images/OWN-*

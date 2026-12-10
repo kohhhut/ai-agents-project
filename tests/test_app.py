@@ -107,6 +107,7 @@ def test_a_forced_route_reaches_the_extractor_and_says_it_was_forced(repo):
     assert t.outcome == "refused"
 
 
+@pytest.mark.skip(reason="skeleton-state test: vision is now built (week 9, 2026-12-11)")
 def test_an_image_request_is_refused_by_the_stub_vision_step(repo):
     from app.pipeline import handle
     t = handle("Post this invoice.", image="INV-001.png")

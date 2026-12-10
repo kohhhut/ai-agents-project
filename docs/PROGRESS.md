@@ -20,7 +20,8 @@ The brief is in [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md), the rubric in [`PROJECT_
 7. [x] Week 6 DECISIONS placeholders filled with the user's answers (retention 90 days; forget: tell honestly + keep personal facts out of traces). Committed and pushed (`36c2370`).
 8. [x] Week 7 incl. homework (sweep, wired into `app/memory.py`), committed + pushed.
 9. [x] Week 8 incl. homework + app/ assembled (weeks 2–8 built).
-10. [ ] Weeks 9–13: materials not in the repo yet (only week08 + app_skeleton arrived)., then week 14 (`check_submission.py --strict`).
+10. [x] Week 9 code + live runs + app wiring + DECISIONS draft. Gate paragraph + own photo done. Committed. Not committed yet.
+11. [ ] Weeks 10–13: materials not in the repo yet., then week 14 (`check_submission.py --strict`).
 
 ## Blockers
 
@@ -49,7 +50,7 @@ Legend: ✅ done · 🟡 partial · ⬜ not started
 | 6 | memory store, stateless MCP server, A2A demo | ✅ (no homework) | ✅ `week06_*.json`, `memory_store.json` | ✅ | ✅ |
 | 7 | RAG retrieval: chunk, embed (Chroma), dense vs keyword, rank-of-first-gold | ✅ + homework | ✅ `week07_retrieval.json`, `week07_sweep.json`, gold set 58 | ✅ | ✅ |
 | 8 | retries/degrade, LangGraph approval gate, app/ assembled | ✅ + homework | ✅ `week08_*.json` | ✅ | ✅ |
-| 9 | ? (vision, multimodal failure modes — per rubric) | ⬜ | ⬜ | ⬜ | ⬜ |
+| 9 | vision extraction, guard, checks, sweep, injection via image | ✅ + homework | ✅ `week09_*.json` | ✅ | ✅ |
 | 10 | ? | ⬜ | ⬜ | ⬜ | ⬜ |
 | 11 | ? (guardrails in code, per DECISIONS wk 4) | ⬜ | ⬜ | ⬜ | ⬜ |
 | 12 | ? | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -78,7 +79,7 @@ Fill in the topic column when the lab materials arrive.
 - [ ] plans
 - [x] retrieves from a corpus (wk 7 dense retrieval; wired into `app/memory.py` `MemoryStore.search`, facts + docs ranked together)
 - [~] keeps memory (wk 6 file store, scoped search, forget, 90-day expiry; read back via `recall` tool)
-- [ ] reads an image
+- [x] reads an image (wk 9, qwen3-vl:4b, wired into app with checks → gate)
 - [~] evaluation harness (per-week scoring + gold set)
 - [ ] guardrails sized, in code (wk 4: prompt-level defences blocked 0/8)
 - [~] attacked on purpose (wk 4 notice-board injection)
@@ -133,6 +134,11 @@ Biggest criteria: architecture (4), evaluation (4), guardrails/red team (4).
 ## Session log
 
 Newest first. One short entry per session: what was done, what was decided.
+
+### 2026-12-11 (night)
+- Week 9: moved `Starte_code_week09` → `labs/week09`. TODO 1–5, self-test, live runs: clean 5/5; sweep WRONG 0 everywhere, INV-003 fails first; naive vs grouped same outcomes, 123 s vs 121 s, 618 vs 352 max output tokens; model triage approved INV-005 (injection worked), 3/5 truncated; code triage cannot be moved. think=False did NOT give blanks on Ollama 0.40.19.
+- App: vision + checks wired (all 10 stages built); failed check → gate; fixed case-id collision (image bytes in hash).
+- Own photo (receipt) swept: worse than all 5 synthetic invoices; invented net/VAT under jpeg/rotate. Gate paragraph from user (1000 EUR limit = cost of a wrong posting).
 
 ### 2026-12-10 (evening)
 - Assembled `app/` from `app_skeleton/` (weeks 2–8 built; vision/checks stubs). Planner needed `PromptedOutput` (tool output 0/3 valid plans, prompted 3/3).
