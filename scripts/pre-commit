@@ -1,0 +1,5 @@
+#!/bin/sh
+# Week 10: the free gates, no model calls. Install once with:
+#   chmod +x scripts/pre-commit && ln -sf ../../scripts/pre-commit .git/hooks/pre-commit
+cd "$(git rev-parse --show-toplevel)/labs/week10" || exit 1
+exec ../../.venv/bin/python -m pytest -q -m "not judged" starter/test_harness.py

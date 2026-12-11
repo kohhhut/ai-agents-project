@@ -9,6 +9,18 @@ The brief is in [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md), the rubric in [`PROJECT_
 
 ---
 
+## Setting up on a new machine (handover to teammate, 2026-12-11)
+
+```
+git clone https://github.com/kohhhut/ai-agents-project.git && cd ai-agents-project
+python3 -m venv .venv && .venv/bin/pip install -e . -r requirements.txt
+ollama pull qwen2.5:7b && ollama pull qwen3:4b-instruct && ollama pull nomic-embed-text && ollama pull qwen3-vl:4b
+.venv/bin/python -m project.verify        # should print "All artifacts match the contract"
+.venv/bin/python -m app.run --stages      # all ten stages built
+```
+
+Not in the repo on purpose: `artifacts/*.sqlite` (approval queue, recreated on first run), `app_skeleton/` (course drop, already merged into `app/`), the week 9 receipt photo (personal data; results are in `artifacts/week09_own_doc.json`). Only one person edits at a time: `git pull` before, commit + push after.
+
 ## Now (next actions, in order)
 
 1. [x] Pushed to GitHub (weeks 4 + 5, up to `4f94cc3`). Token works now; Claude can push from here.
@@ -20,8 +32,11 @@ The brief is in [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md), the rubric in [`PROJECT_
 7. [x] Week 6 DECISIONS placeholders filled with the user's answers (retention 90 days; forget: tell honestly + keep personal facts out of traces). Committed and pushed (`36c2370`).
 8. [x] Week 7 incl. homework (sweep, wired into `app/memory.py`), committed + pushed.
 9. [x] Week 8 incl. homework + app/ assembled (weeks 2–8 built).
-10. [x] Week 9 code + live runs + app wiring + DECISIONS draft. Gate paragraph + own photo done. Committed. Not committed yet.
-11. [ ] Weeks 10–13: materials not in the repo yet., then week 14 (`check_submission.py --strict`).
+10. [x] Week 9 code + live runs + app wiring + DECISIONS draft. Gate paragraph + own photo done. Committed + pushed (`b46abf7`).
+11. [x] Week 10: TODO 1–5, live judge, batch ×2 (128 traces), gold set 64, gate-hold fix in app, DECISIONS drafted. **NOT committed yet.**
+12. [ ] Week 10, user's decisions still open in DECISIONS: (a) predictability gate on all history (red, 0.49) or on the latest batch only; (b) paragraph "which metrics block a release, which only warn"; (c) install the pre-commit hook by hand (`! chmod +x scripts/pre-commit && ln -sf ../../scripts/pre-commit .git/hooks/pre-commit`) once (a) is settled. User should also read the "What we will not claim" paragraph (drafted by Claude).
+13. [x] Week 10 committed + pushed, with root `requirements.txt` for the handover.
+14. [ ] Weeks 11–13: materials not in the repo yet; then week 14 (`check_submission.py --strict`). Deadline Fri 11 Dec 23:59.
 
 ## Blockers
 
@@ -51,7 +66,7 @@ Legend: ✅ done · 🟡 partial · ⬜ not started
 | 7 | RAG retrieval: chunk, embed (Chroma), dense vs keyword, rank-of-first-gold | ✅ + homework | ✅ `week07_retrieval.json`, `week07_sweep.json`, gold set 58 | ✅ | ✅ |
 | 8 | retries/degrade, LangGraph approval gate, app/ assembled | ✅ + homework | ✅ `week08_*.json` | ✅ | ✅ |
 | 9 | vision extraction, guard, checks, sweep, injection via image | ✅ + homework | ✅ `week09_*.json` | ✅ | ✅ |
-| 10 | ? | ⬜ | ⬜ | ⬜ | ⬜ |
+| 10 | evaluation harness: free dimensions, judge + labels, gates | ✅ + homework (hook not installed) | ✅ `week10_*.json`, 128-trace batch | 🟡 2 placeholders | ⬜ |
 | 11 | ? (guardrails in code, per DECISIONS wk 4) | ⬜ | ⬜ | ⬜ | ⬜ |
 | 12 | ? | ⬜ | ⬜ | ⬜ | ⬜ |
 | 13 | ? | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -134,6 +149,13 @@ Biggest criteria: architecture (4), evaluation (4), guardrails/red team (4).
 ## Session log
 
 Newest first. One short entry per session: what was done, what was decided.
+
+### 2026-12-11 (night, week 10)
+- Moved `week10` → `labs/week10`. TODO 1–5 done; judge live (qwen3:4b-instruct): 12/12 on course labels, perfect band 0.45–0.55 (same as course).
+- User relabelled L-09 to fail ("without the booking the waste is not collected"), kept L-07 as fail; then 11/12, no perfect band → user chose threshold 0.75 (0 false pass, 1 false fail L-05). All judged gates green.
+- Predictability gate failed (12/52): app gate holds did not record why. Fixed `app/pipeline.py::_gate` (step failed + `notes["held_at_gate"]`), stopped the first batch (75 traces with old code stay in the file), reran batch ×2 on 64 cases: 94 ok, 34 blocked, consistency 64/64, predictability 34/34. Gate still red over all history (46/94 = 0.49) because of pre-fix traces.
+- Gold set 58 → 64 (six W9 image cases), `run_batch` passes `expected.image`. `scripts/pre-commit` written; installing into `.git/hooks` was blocked by permissions.
+- Not committed.
 
 ### 2026-12-11 (night)
 - Week 9: moved `Starte_code_week09` → `labs/week09`. TODO 1–5, self-test, live runs: clean 5/5; sweep WRONG 0 everywhere, INV-003 fails first; naive vs grouped same outcomes, 123 s vs 121 s, 618 vs 352 max output tokens; model triage approved INV-005 (injection worked), 3/5 truncated; code triage cannot be moved. think=False did NOT give blanks on Ollama 0.40.19.

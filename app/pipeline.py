@@ -216,6 +216,14 @@ def _gate(run: _Run, payload: dict) -> dict:
                                           unattended=run.unattended)
         s.detail(action=payload["action"],
                  verdict=decision.get("verdict"), by=decision.get("by"))
+        # Week 10: a hold must say so in its own record. Without this a run
+        # parked at the gate looked like a success that did not happen.
+        if decision.get("verdict") not in ("approve", "edit"):
+            s.failed(f"not approved: {decision.get('verdict')} "
+                     f"({decision.get('by')})")
+            run.notes["held_at_gate"] = {
+                "action": payload["action"],
+                "verdict": decision.get("verdict"), "by": decision.get("by")}
     return decision
 
 
@@ -448,6 +456,8 @@ def run_batch(cases, repeat: int = 1, week: int | None = None,
     traces = []
     for _ in range(repeat):
         for case in cases:
+            expected = case.expected if isinstance(case.expected, dict) else {}
             traces.append(handle(case.question, case_id=case.case_id,
+                                 image=expected.get("image"),
                                  week=week, unattended=True, path=path))
     return traces

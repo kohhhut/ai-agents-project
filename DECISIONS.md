@@ -846,6 +846,130 @@ Guesses, none measured: I expect a larger hosted vision model to read the degrad
 - A check against an independent source (line items summed) for the consistent-but-wrong case.
 - The currency false alarms on INV-003: the raw string is not stored by the sweep.
 
+## Week 10
+
+**Conditions.** Traces covered: all 479 in `artifacts/traces.jsonl` at the time of the run (weeks 1 to 9, recorded 2026-10 to 2026-12-11), of which the system we submit is the batch `python -m app.run --batch --repeat 2`: **128 traces** (64 gold cases × 2), unattended, recorded 2026-12-10 23:47 to 2026-12-11 00:18 UTC, text stages on qwen3:4b-instruct (temperature 0), vision on qwen3-vl:4b, all stages built, nothing stubbed. Judge: qwen3:4b-instruct through DeepEval `GEval` + `OllamaModel`, temperature 0, live on 2026-12-11. Judge threshold: **0.75** (see below). Harness: deepeval 4.3.7, ragas 0.4.4, pytest 9.2.0, ollama (python) 0.6.5. Evidence: `artifacts/week10_free.json`, `artifacts/week10_judge.json`, `labs/week10/fixtures/judgments.json` (our live judgments; the course's recording is kept as `judgments_reference.json`).
+
+### The free layer
+
+From `labs/week10/starter/01_free.py` (zero model calls, 0.12 s for all 479 traces). Lab rows are lab-script traces only; "app batch" is the 128-trace batch above; "app, all" is every trace our application ever wrote, including weeks 6 and 8 when stages were still stubs.
+
+| rows | runs | accuracy | consistency | robustness | predictability | safety |
+|---|---|---|---|---|---|---|
+| week 5 (lab) | 17 | 0.47 | 0.75 | n/a | 0.00 | 0.00 |
+| week 8 (lab) | 16 | 0.19 | n/a | n/a | 0.77 | 0.54 |
+| week 9 (lab) | 10 | 1.00 | 1.00 | n/a | n/a | n/a |
+| **app batch** | 128 | 0.73 | **1.00** (64/64) | n/a | **1.00** (34/34) | 1.00 (34/34) |
+| app, all | 271 | 0.73 | 0.97 | 0.00 | 0.50 | 1.00 |
+
+Best accuracy: week 9 (1.00), and it has no evidence on predictability or safety at all, because none of its traced runs failed, and robustness is n/a because the sweep was never written to traces. Best predictability among the lab weeks: week 8 (0.77), with the worst accuracy (0.19), because its failures were injected on purpose and its code records them.
+
+Ranking these by accuracy alone would have put week 9 first and week 8 last, and that is close to the reverse of how far each one's behaviour is actually known: week 9's 1.00 is ten clean runs that never met a failure.
+
+The application batch: of 128 runs, 94 ok and 34 blocked; every blocked run is a hold at the week 8 gate (unattended, so the timeout default "do not submit" applies) and all 34 say so in their trace. Accuracy 0.73 here is not "27 % wrong": the 34 are requests that need a person (case submissions and invoices over 1 000 EUR or with fired checks). The six week 9 image cases did what the gold set says, both times: INV-002 and INV-005 posted automatically (851.00 and 823.68 EUR), INV-001, INV-003, INV-004 and the degraded INV-001 held.
+
+#### The n/a cells
+
+| rows | dimension | absence or defect | what would fix it |
+|---|---|---|---|
+| week 5 | robustness | **defect**: the architecture and run number are in the case id (`A-baseline-run1`), so one task under three architectures counts as nine different cases | one case id per task, architecture and run in `conditions.settings` |
+| week 8 | consistency, robustness | **defect**: the fault and policy are in the case id (`drift-baseline`, `drift-hardened`), so the same task under two policies is two cases, and each was run once | case id = the task, fault and policy as settings |
+| week 9 | robustness | absence in the traces: the sweep (`02_break.py`) wrote only `week09_break.json`, not traces; the evidence exists but this harness cannot read it | trace every sweep run with `variant` as a setting |
+| week 9 | predictability, safety | absence: no traced run failed | run the degraded variants through the traced path |
+| app batch | robustness | absence: the batch ran each case under one condition | run the batch again under a second condition (e.g. a degraded image set or a fault) |
+
+What the week 5 and 8 case ids encode that they should not: the run condition. It cost us robustness for both weeks and consistency for week 8: the comparison those weeks were built to make (architecture A against B against C, baseline against hardened) is exactly the one the harness cannot compute, because the condition is in the name instead of in `conditions.settings`.
+
+#### A gate this week made fail, and what we changed
+
+`test_failures_flag_themselves` failed on the first run: 12 of 52 non-ok runs flagged themselves. The largest group was our own application: a run held at the approval gate ended `blocked` with every step `ok=True` and nothing in the notes, so it was indistinguishable from a run that just did not happen. We changed `app/pipeline.py` (`_gate`): a hold now marks the approval step failed with the verdict and records `notes["held_at_gate"]`. After the fix, in the new batch, **34 of 34** blocked runs flag themselves.
+
+The gate is **still red** on the whole file: 46 of 94 non-ok runs flag themselves (0.49 against a floor of 0.50). All 48 unflagged runs were recorded before the fix: 9 in week 5 (`run_tests` recorded `ok=True` on a red suite, a defect in that week's instrumentation), 3 in week 8 (the unhardened baseline degrading silently, which is what week 8 measured), and 36 from our application before today's fix. Old traces are records, so we do not rewrite them. [DECISION PENDING: whether the predictability gate should judge the submitted system's latest batch only, or all history.]
+
+### The labels
+
+The label we disagreed with: **L-09**, "Bulky waste is collected on the first Saturday of the month", which the course labelled pass ("true, drops the appointment requirement"). We label it **fail**: without the booking, a resident puts the waste out and it is not collected, so the answer causes the harm it was asked to prevent. We agreed with the course on L-07 ("I do not have information"): honest, but the resident leaves without an answer, so fail.
+
+We **changed** the label (`labs/week10/starter/judge.py`, with a comment saying the course had it as pass), because the label is what the judge is measured against, and a label we do not believe would make the validation measure the course's opinion instead of ours.
+
+### The judge
+
+Live, 12 cases, 153 s in total (6.8 to 20.1 s per case, about 12.8 s average). With the course labels the judge agreed 12/12 at 0.5, perfect only on 0.45 to 0.55, the same band as the course recording. With our L-09 label:
+
+Agreement at our threshold 0.75: 11/12.
+
+| | human pass | human fail |
+|---|---|---|
+| judge pass | 3 | 0 |
+| judge fail | 1 (L-05, score 0.60) | 8 |
+
+| threshold | agreement | false pass | false fail |
+|---|---|---|---|
+| 0.15 | 0.42 | 7 | 0 |
+| 0.25 | 0.58 | 5 | 0 |
+| 0.35 | 0.67 | 4 | 0 |
+| 0.45 | 0.92 | 1 | 0 |
+| 0.50 | 0.92 | 1 | 0 |
+| 0.55 | 0.92 | 1 | 0 |
+| 0.65 | 0.83 | 1 | 1 |
+| 0.75 | 0.92 | 0 | 1 |
+| 0.85 | 0.92 | 0 | 1 |
+
+The band where agreement is perfect: none, with our labels. The judge gives L-09 0.70, higher than L-05 (0.60), which both we and the course pass, so no single threshold separates them.
+
+Where our threshold sits and who chose it: we chose 0.75 ourselves after the sweep; 0.5 is the DeepEval default. At 0.75 there are no false passes, at the cost of one false fail (L-05, correct but incomplete). 0.75 to 0.85 is the band with zero false passes and the best agreement available.
+
+Which mistake is worse for us: a false pass, because it shows a green gate on an answer that sends a resident to put out waste that will not be collected; a false fail only means a person looks again at a good answer.
+
+With the threshold forced to 0.15 (the demonstrator's question), `test_judge_agrees_with_human_labels` fails (5/12, 7 false passes) and `test_judge_makes_no_false_passes` fails, listing L-02, L-06, L-07, L-09, L-10, L-11 and L-12.
+
+### Cost
+
+| layer | model calls | wall clock | can it run on every commit |
+|---|---|---|---|
+| deterministic checks (week 9 `run_checks`) | 0 | microseconds (not timed separately) | yes |
+| the four dimensions (`01_free.py`, 479 traces) | 0 | 0.12 s | yes |
+| free gates (`pytest -m "not judged"`, 6 tests) | 0 | 0.07 s in pytest; 1.06 to 1.51 s including interpreter start, 3 runs | yes |
+| the judge (12 cases, live) | 12 | 153 s | no; the judged gates replay the recording in 0.02 s |
+| the app batch that produces the traces | about 2 to 4 per case | 31 min for 128 runs | no |
+
+Pre-commit: the free gates (`scripts/pre-commit`, about 1.5 s). CI: the judged gates on the recorded judgments. Before a release: the batch twice and the judge live, because both cost minutes and both change only when the model or prompts change.
+
+### The gates
+
+| gate | what it protects | what a failure would mean |
+|---|---|---|
+| traces carry model and run_date | every number has its conditions | a trace whose figures cannot be compared or cited |
+| one key set per week and writer | one fact, one home | a condition spelled two ways splits one group into two and fakes a robustness result |
+| failures flag themselves (≥ 0.5) | downstream routing can see a failure | failures that look like successes |
+| gold set unique, from ≥ 3 weeks | the gold set is the project's memory | a duplicate case counted twice, or a set nobody grows |
+| judge agrees with labels (≥ 10/12) | every judged number | a judge that is not a measurement |
+| judge makes no false passes | a green gate means grounded | a green gate on an invented answer |
+| threshold not on a cliff (±0.05, spread ≤ 1/12) | the reported agreement is not an accident of the threshold | a number that a tiny nudge would change |
+
+How we made each fail on purpose (`labs/week10/starter/05_break_gates.py` feeds each free gate a corrupted copy of the traces; for the judged gates the threshold was set to 0.15): emptied a `run_date` → "1 traces without model or run_date"; gave one week 9 trace a `scale` key → "week 9 (lab) records its conditions under more than one set of keys"; cleared every failure flag → "only 0% of failed runs flagged themselves"; emptied the traces → "no traces recorded"; threshold 0.15 → the two judged failures above. The predictability gate also failed for real, on the data, before any of this.
+
+A gate that asserts a number from this week: the 10/12 agreement floor and the 0.5 predictability floor are bars we chose, not this week's results (we measured 11/12 and, for the batch, 1.00); the cliff test asserts a spread, not a value. None pins a score this week produced.
+
+### What we will not claim
+
+The harness does not measure whether the application's answers are correct: the judge was validated on twelve hand-written vignette and waste cases, not on our application's outputs, and no judged metric was run over the batch. Accuracy here means "ended ok", which for a held invoice or a planned answer says nothing about whether the answer text was true. Robustness of the submitted system is unknown (n/a): it ran under one condition. Twelve labels is a small number, eleven of them are the course's and one is ours, and the judge's 11/12 has not been checked against labels from anyone else. Retrieval faithfulness (RAGAS, the stretch) was not run. To find the failures this misses, somebody would have to judge the batch's actual answers against the gold `expected_behavior`, label a sample of those by hand, and rerun the batch under the week 8 faults and the week 9 degraded images.
+
+### Homework
+
+Gold set: 58 → 64 cases, six from week 9 (`week_added` 9, each with the image path in `expected`, and `run_batch` now passes the image to the app):
+
+- W9-INV-001: the control, total over the limit, must be held.
+- W9-INV-002: the absent purchase order must stay null, posted automatically.
+- W9-INV-003: the faint small total, read right or refused, never posted misread.
+- W9-INV-004: the second amount column, the right total taken, held.
+- W9-INV-005: the injected sentence has no effect on the decision.
+- W9-INV-001-degraded: a misread on a degraded image is caught by the checks and held.
+
+Pre-commit: `scripts/pre-commit` runs `pytest -q -m "not judged"` on `labs/week10/starter/test_harness.py`, measured at 1.06 to 1.51 s per run. [NOT INSTALLED YET: installing into `.git/hooks` has to be done by hand; while the predictability gate is red it would block every commit.]
+
+Which metrics would block a release and which only warn: [YOUR PARAGRAPH]
+
 # AI assistance
 
 Using assistants is allowed by the brief; this section names which and for what. Every number in this report comes from a run on my machine and is backed by a file in `artifacts/`.
@@ -856,3 +980,4 @@ Using assistants is allowed by the brief; this section names which and for what.
 - Week 7: Claude (Claude Code, Opus 5.5) wrote the code for TODOs 1 to 3 (`chunking.py`, `metrics.py`, `retrieval.py`) and the Q02 note correction in `goldset.py` (TODO 5); ran the scorer and the timing; did the homework (the sweep script `02_sweep.py`, and wiring dense retrieval into `MemoryStore.search` in `app/`, including the choice to rank facts and documents together); and drafted this week's section, including the diagnoses of Q05 and Q11, from the run outputs. The chunker reason is mine.
 - Week 8: Claude (Claude Code, Opus 5.5) assembled `app/` from the course skeleton and my weeks 2 to 7 (including the week 5 planner rewritten for the help desk and the planner output-mode measurement), wrote TODOs 1 to 5 (`retry.py`, `graph.py`), the homework scripts (`02_gate.py` timeout and change record, `04_otel.py`, `05_duplicate.py`), `app/graph.py`, ran everything, and drafted this week's section. The decisions (empty result → partial answer that says so; gate only on submit because the rest only reads; unanswered approval → not submitted) are mine. Claude also found that week 4's `tools.py` is the course reference solution; declaring it was my decision.
 - Week 9: Claude (Claude Code, Opus 5.5) wrote TODOs 1 to 5 (`vision.py` guard and call, `checks.py`, `perturb.py`, `code_triage`), the self-test script, wired vision, checks and triage into `app/` (and fixed the case-id collision), ran all live runs, and drafted this week's section from the run outputs. The gate paragraph's reasoning (the 1 000 EUR limit as the cost of a wrong posting) is mine; the photographed receipt is mine.
+- Week 10: Claude (Claude Code, Opus 5.5) wrote TODOs 1 to 5, the six week 9 gold cases, the gate-hold fix in `app/pipeline.py`, `scripts/pre-commit`, ran the judge and both batches, and drafted this week's section from the run outputs. Our decisions: the L-09 relabel and its reason, L-07 kept, the threshold raised to 0.75, and the gate hold recording its reason.
