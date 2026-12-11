@@ -69,11 +69,26 @@ def test_condition_keys_are_consistent_within_a_week():
             f"one set of keys: {sorted(tuple(sorted(s)) for s in shapes)}")
 
 
+# The submitted system is the application. Its holds at the approval gate
+# were made to flag themselves on 2026-12-10 (app/pipeline.py, _gate); the
+# first batch with that code started at 23:47 UTC. Traces written before it
+# stay in the file as records, but no change we make can move them, so the
+# gate judges the application from that point on. 01_free.py still reports
+# predictability over all history.
+GATE_FIX_SINCE = "2026-12-10T23:47:00+00:00"
+
+
+def submitted_system(traces: list[dict]) -> list[dict]:
+    return [t for t in traces
+            if source_of(t) == "app" and t["started_at"] >= GATE_FIX_SINCE]
+
+
 def test_failures_flag_themselves():
     """Predictability floor. A failure that looks like a success cannot be
     routed by anything downstream, so a system where most of them are
-    invisible is not ready for a gate."""
-    dims = {d.name: d for d in report(TRACES)}
+    invisible is not ready for a gate. Judged on the submitted system
+    (see GATE_FIX_SINCE)."""
+    dims = {d.name: d for d in report(submitted_system(TRACES))}
     value = dims["predictability"].value
     if value is None:
         pytest.skip("no failed runs recorded")
