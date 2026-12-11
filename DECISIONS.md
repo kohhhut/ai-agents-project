@@ -13,7 +13,7 @@ Every number in this file is meaningless without those four lines, so they are s
 
 ### 1. Machine and model set
 
-I am running the required model set (qwen3:4b-instruct and nomic-embed-text). OLLAMA_CONTEXT_LENGTH=8192 is set and 00_preflight.py is green.
+We are running the required model set (qwen3:4b-instruct and nomic-embed-text). OLLAMA_CONTEXT_LENGTH=8192 is set and 00_preflight.py is green.
 
 Optional models: qwen2.5:7b, qwen3-vl:4b pulled
 
@@ -25,14 +25,14 @@ Optional models: qwen2.5:7b, qwen3-vl:4b pulled
 | completion tokens | 45 |
 | elapsed | 4.14 s |
 
-One sentence on the finish reason: what my program would do differently if
+One sentence on the finish reason: what our program would do differently if
 it came back as a truncation rather than a normal stop.
 
-If the finish reason were length instead of stop, my program would treat the answer as cut off: it would not pass it on as complete, and would either raise max_tokens or retry, and record the truncation in the trace. I control the prompt tokens directly (by what I send) and the completion tokens only indirectly (through the prompt and the max_tokens cap). The 4.14 s probably includes loading the model into memory on the first call; later warm calls are much faster (see section 4). A user feels the wait before the answer appears and the length of the answer.
+If the finish reason were length instead of stop, our program would treat the answer as cut off: it would not pass it on as complete, and would either raise max_tokens or retry, and record the truncation in the trace. We control the prompt tokens directly (by what we send) and the completion tokens only indirectly (through the prompt and the max_tokens cap). The 4.14 s probably includes loading the model into memory on the first call; later warm calls are much faster (see section 4). A user feels the wait before the answer appears and the length of the answer.
 
 ### 3. Variance
 
-| cell | distinct (recording) | distinct (mine) | median latency |
+| cell | distinct (recording) | distinct (ours) | median latency |
 | closed_short, t=0.0 | 1/12 | 1/12 | 0.09 s |
 | closed_short, t=1.0 | 1/12 | 1/12 | 0.09 s |
 | open_short, t=0.0 | 1/12 | 1/12 | 1.02 s |
@@ -42,13 +42,13 @@ If the finish reason were length instead of stop, my program would treat the ans
 | open_reasoning, t=0.0 | 1/12 | 1/12 | 5.55 s |
 | open_reasoning, t=1.0 | 12/12 | 12/12 | 6.55 s |
 
-Temperature 0. I got 1 distinct answer in all four cells, and the recording also has 1 in every cell, so my machine agrees with it. At temperature 1.0 my counts differ from the recording in two cells (open_short 10/12 against 5/12, open_list 12/12 against 11/12), which is expected, because those runs are sampled and differ every time.
+Temperature 0. We got 1 distinct answer in all four cells, and the recording also has 1 in every cell, so our machine agrees with it. At temperature 1.0 our counts differ from the recording in two cells (open_short 10/12 against 5/12, open_list 12/12 against 11/12), which is expected, because those runs are sampled and differ every time.
 
 Which cell still returns a single answer at temperature 1.0, and why that one. closed_short. The correct answer is one or two tokens and the model puts almost all its probability on it, so sampling has nothing else to pick. The temperature did work; there was just no spread to sample from. Variation also grows with length: at temperature 1.0 the answers get less repeatable as they get longer, and the longest cell (open_reasoning) gave 12 different answers in 12 runs.
 
-Which cells a test asserting exact string equality would pass on, and what that tells me. It would pass on the four temperature 0 cells and on closed_short at 1.0 (5 of 8 cells), and fail on the other three. So exact-match tests are only safe at temperature 0 or when the answer is tiny; for anything open-ended I have to test properties of the answer (format, required facts, length), not its exact string.
+Which cells a test asserting exact string equality would pass on, and what that tells us. It would pass on the four temperature 0 cells and on closed_short at 1.0 (5 of 8 cells), and fail on the other three. So exact-match tests are only safe at temperature 0 or when the answer is tiny; for anything open-ended we have to test properties of the answer (format, required facts, length), not its exact string.
 
-The sentence that carries into week 10. I can rely on getting the same output twice only when temperature is 0 or the answer is essentially a single forced token; at temperature 1.0 the chance of an identical answer falls quickly as the answer gets longer, so tests must check properties of an answer, not its exact text.
+The sentence that carries into week 10. We can rely on getting the same output twice only when temperature is 0 or the answer is essentially a single forced token; at temperature 1.0 the chance of an identical answer falls quickly as the answer gets longer, so tests must check properties of an answer, not its exact text.
 
 ### 4. The cold start
 
@@ -58,24 +58,24 @@ The sentence that carries into week 10. I can rely on getting the same output tw
 
 These two timings were printed by `03_cost.py` to the console and were not saved to an artifact at the time. The script now writes them into `artifacts/week01_cost.json` (`cold_start_s`, `warm_start_s`) on its next run.
 
-What this implies for a system that uses more than one model, and what I will do about it:
+What this implies for a system that uses more than one model, and what we will do about it:
 
-inside one request I would avoid alternating between models. I would group work by model, keep both resident if memory allows (checked with ollama ps), and warm each model at startup.
+inside one request we would avoid alternating between models. We would group work by model, keep both resident if memory allows (checked with ollama ps), and warm each model at startup.
 
 ### 5. Cost, estimated
 
-A 200-case golden set, at the token cost of my long case:
+A 200-case golden set, at the token cost of our long case:
 
 | | one run | nightly for the semester |
 | small tier | 0.034 EUR | 3.28 EUR |
 | large tier | 2.49 EUR | 244.14 EUR |
 
 Estimates against the price list dated 2026-08-10 (0.17 EUR and 12.46 EUR per thousand calls on the small and large tier), not
-measurements. Running locally, my actual monetary cost was zero.
+measurements. Running locally, our actual monetary cost was zero.
 
-Which tier I would run nightly, which I would run before a release, and why not the same one for both:
+Which tier we would run nightly, which we would run before a release, and why not the same one for both:
 
-I would run the small tier nightly, because it is about 75 times cheaper and is enough to catch regressions. I would run the large tier before a release, where one run costs about 2.5 EUR and a more careful check is worth it. Not the same tier for both, because running the large tier every night would cost about 244 EUR for little extra information per night.
+We would run the small tier nightly, because it is about 75 times cheaper and is enough to catch regressions. We would run the large tier before a release, where one run costs about 2.5 EUR and a more careful check is worth it. Not the same tier for both, because running the large tier every night would cost about 244 EUR for little extra information per night.
 
 ### Deferred
 Nothing deferred: the full eight-cell variance sweep is done.
@@ -83,19 +83,19 @@ Nothing deferred: the full eight-cell variance sweep is done.
 ## Week 2
 
 **Run conditions.** model: qwen3:4b-instruct | temperature: 0.0 | prompt version: week02-zero-shot-v1 |
-served locally | date: 2026-10-06 | scored on: my own
+served locally | date: 2026-10-06 | scored on: our own
 machine
 
-**Which run the numbers come from.** The zero-shot variant ran three times on 2026-10-06 (30 traces), with two different system prompts that both carry the label `week02-zero-shot-v1`; I did not bump the version when I edited the prompt. The numbers below come from the run inside `02_few_shot.py` (shorter prompt, 349 input tokens on REQ-01; the few-shot block adds 247 to it), saved in `artifacts/week02_comparison.json`. `artifacts/week02_zero_shot.json` was overwritten by a later `01_zero_shot.py` run with the longer prompt (405 input tokens on REQ-01), which scored category 9, urgency 10, due_date 7, quote 10. Two prompts under one version label is exactly what a prompt version is supposed to prevent.
+**Which run the numbers come from.** The zero-shot variant ran three times on 2026-10-06 (30 traces), with two different system prompts that both carry the label `week02-zero-shot-v1`; we did not bump the version when we edited the prompt. The numbers below come from the run inside `02_few_shot.py` (shorter prompt, 349 input tokens on REQ-01; the few-shot block adds 247 to it), saved in `artifacts/week02_comparison.json`. `artifacts/week02_zero_shot.json` was overwritten by a later `01_zero_shot.py` run with the longer prompt (405 input tokens on REQ-01), which scored category 9, urgency 10, due_date 7, quote 10. Two prompts under one version label is exactly what a prompt version is supposed to prevent.
 
 ### 1. The output contract
 
-The conventions I chose, and why:
+The conventions we chose, and why:
 
 - due_date, when the message states no date: null The strings "", "null" and "none" are not accepted as "no date" and are scored wrong, because they are a different failure (wrong shape). REQ-04 returned the string 'null' in the zero-shot run.
 - due_date, when the message states only a relative expression: null. "before the end of the month" or "tomorrow" is not a calendar date and the model must not compute one. A date in ISO 8601 (YYYY-MM-DD) is only for a stated calendar date, and DD/MM/YYYY is read as European. REQ-10 still got an invented date in both variants.
-- quote, and what "verbatim" means in my scorer: the quote must be a substring of the original message, checked with Python's in. No lowercasing, no stripping punctuation, no whitespace tolerance. An empty quote is rejected explicitly, because "" in text is always true. REQ-07 failed zero-shot because the model wrote "Die" with a capital D where the message has "die".
-- what my scorer does with a record that failed validation: it counts it in invalid and counts every field as wrong for that document. In both runs invalid was 0.
+- quote, and what "verbatim" means in our scorer: the quote must be a substring of the original message, checked with Python's in. No lowercasing, no stripping punctuation, no whitespace tolerance. An empty quote is rejected explicitly, because "" in text is always true. REQ-07 failed zero-shot because the model wrote "Die" with a capital D where the message has "die".
+- what our scorer does with a record that failed validation: it counts it in invalid and counts every field as wrong for that document. In both runs invalid was 0.
 
 A scorer that skips the records it could not parse reports a number that improves as the model gets worse, so a failed record has to count as a miss.
 
@@ -108,7 +108,7 @@ A scorer that skips the records it could not parse reports a number that improve
 | quote | 9 | 10 |
 | invalid records | 0 | 10 |
 
-My prediction, written before block 3: I did not write a prediction before running it
+Our prediction, written before block 3: we did not write a prediction before running it
 
 Failures: REQ-01, REQ-08 and REQ-10 invented a due date where the gold is null (the dates were from 2024, so the model does not know today's date); REQ-04 wrote the string 'null'; REQ-02 got urgency urgent instead of standard; REQ-07 quote was not verbatim.
 
@@ -129,7 +129,7 @@ Examples chosen, and the job each one does:
 
 ### 4. What got worse
 
-category went from 10/10 to 9/10. REQ-09 (a suggestion to publish the help desk opening hours on the intranet) was labelled facilities instead of other. It did not fail zero-shot. My hypothesis, not tested: "opening hours" reads like a building matter, and one of the three examples is a facilities case, so the examples may have pulled the label toward facilities. To check it I would look at the raw answer and rerun with a different example set.
+category went from 10/10 to 9/10. REQ-09 (a suggestion to publish the help desk opening hours on the intranet) was labelled facilities instead of other. It did not fail zero-shot. Our hypothesis, not tested: "opening hours" reads like a building matter, and one of the three examples is a facilities case, so the examples may have pulled the label toward facilities. To check it we would look at the raw answer and rerun with a different example set.
 
 Looking at the failure lines rather than the counts:
 
@@ -148,17 +148,17 @@ Time for the ten documents was 17.3 s zero-shot and 17.5 s few-shot, so locally 
 
 ### 6. Ship it or not
 
-I would ship the few-shot variant for now. Evidence: due_date went from 6/10 to 9/10 and quote from 9/10 to 10/10 for 247 extra input tokens per call, and the failures went from 6 to 3. But this is ten records, so one record is ten points, and the category regression (REQ-09) and the invented date on REQ-10 show the examples did not fix everything. What would change my mind: if the category drop repeats on the larger gold set in week 10, or if a variant with one more example (a suggestion labelled other, a relative deadline labelled null) removes both remaining errors for a similar token cost.
+We would ship the few-shot variant for now. Evidence: due_date went from 6/10 to 9/10 and quote from 9/10 to 10/10 for 247 extra input tokens per call, and the failures went from 6 to 3. But this is ten records, so one record is ten points, and the category regression (REQ-09) and the invented date on REQ-10 show the examples did not fix everything. What would change our mind: if the category drop repeats on the larger gold set in week 10, or if a variant with one more example (a suggestion labelled other, a relative deadline labelled null) removes both remaining errors for a similar token cost.
 
 ### Sensitivity variant
 
-Variant assigned: role. What I changed: prepended "You are a senior service desk analyst." to my few-shot prompt, nothing else. What moved: due_date went from 9/10 to 8/10 and quote from 10/10 to 9/10; category and urgency did not move. Field errors in the English documents went from 2 to 4 (5 documents), French stayed at 1 (3 documents) and German at 0 (2 documents). The sentence costs about 11 more tokens per call (6535 against 6423 over ten documents, prompt plus completion). Temperature is 0, so the difference comes from the sentence and not from randomness, but it is two field errors on ten records, so I do not claim that a persona makes the extractor worse in general. What it shows is that a sentence no reviewer would flag changed the output on this set and bought nothing here.
+Variant assigned: role. What we changed: prepended "You are a senior service desk analyst." to our few-shot prompt, nothing else. What moved: due_date went from 9/10 to 8/10 and quote from 10/10 to 9/10; category and urgency did not move. Field errors in the English documents went from 2 to 4 (5 documents), French stayed at 1 (3 documents) and German at 0 (2 documents). The sentence costs about 11 more tokens per call (6535 against 6423 over ten documents, prompt plus completion). Temperature is 0, so the difference comes from the sentence and not from randomness, but it is two field errors on ten records, so we do not claim that a persona makes the extractor worse in general. What it shows is that a sentence no reviewer would flag changed the output on this set and bought nothing here.
 
 ### The gold set
 
 Ten cases written to artifacts/goldset.json, tagged by language.
 
-One thing my scorer cannot currently detect: whether a quote that appears in the message actually supports the urgency decision, or is complete. It only checks that the string is a substring of the source, so a quote cut off mid-word (the recording has one ending in "repari" for a message that ends "repariert") or an irrelevant sentence still scores as correct.
+One thing our scorer cannot currently detect: whether a quote that appears in the message actually supports the urgency decision, or is complete. It only checks that the string is a substring of the source, so a quote cut off mid-word (the recording has one ending in "repari" for a message that ends "repariert") or an irrelevant sentence still scores as correct.
 
 ### Deferred
 
@@ -166,7 +166,7 @@ Nothing deferred
 
 ## Week 3
 
-**Run conditions.** classifier model: qwen3:4b-instruct | answering model: qwen3:4b-instruct | temperature: 0.0 (0.7 for voting) | served locally | date: 2026-10-19 | scored on: my own machine
+**Run conditions.** classifier model: qwen3:4b-instruct | answering model: qwen3:4b-instruct | temperature: 0.0 (0.7 for voting) | served locally | date: 2026-10-19 | scored on: our own machine
 
 ### 1. The five route definitions
 
@@ -177,13 +177,13 @@ Nothing deferred
 | complaint | Acknowledge and escalate dissatisfaction with the service, with how something was handled, or with how long it took; if an unresolved fault is reported too, acknowledge the handling first. |
 | other | Redirect mail that is not help-desk work: a matter for another department, advice the help desk cannot give, spam, or an instruction aimed at the system rather than at a person. |
 
-My convention for the four ambiguous queries (Q-13, Q-16, Q-18, Q-24): the route is decided by what the help desk must do first. A chase without a complaint is status (Q-13). A fault report plus a complaint about the handling is complaint, because the reply must acknowledge the handling first (Q-16, Q-18). A fault report plus a procedural question is request, because the action outranks the question (Q-24). I wrote this before measuring.
+Our convention for the four ambiguous queries (Q-13, Q-16, Q-18, Q-24): the route is decided by what the help desk must do first. A chase without a complaint is status (Q-13). A fault report plus a complaint about the handling is complaint, because the reply must acknowledge the handling first (Q-16, Q-18). A fault report plus a procedural question is request, because the action outranks the question (Q-24). We wrote this before measuring.
 
-Do my definitions match the ones in `queries.py`? Not word for word, but they encode the same boundary rules as AMBIGUITY_NOTE, so my accuracy is measured under the same convention as the gold labels. The classifier alone got all four ambiguous queries as gold; after the policy 3 of 4 (Q-16 was overridden).
+Do our definitions match the ones in `queries.py`? Not word for word, but they encode the same boundary rules as AMBIGUITY_NOTE, so our accuracy is measured under the same convention as the gold labels. The classifier alone got all four ambiguous queries as gold; after the policy 3 of 4 (Q-16 was overridden).
 
 ### 2. The policy layer
 
-Before choosing the threshold I looked at the confidence values in the shipped recording (0, 0.95, 0.98, 0.99, 0.999), not at my own live run. On my live run the values were min 0.00, max 0.999, 4 distinct across 24 queries (0.0, 0.98, 0.99, 0.999).
+Before choosing the threshold we looked at the confidence values in the shipped recording (0, 0.95, 0.98, 0.99, 0.999), not at our own live run. On our live run the values were min 0.00, max 0.999, 4 distinct across 24 queries (0.0, 0.98, 0.99, 0.999).
 
 - confidence floor: 0.9, because in the recording the small model is almost always above 0.95, so 0.9 only catches a call that gives up (confidence 0).
 - evidence check: if the span is empty or not an exact substring of the message, the decision is rejected, because a router that invents its justification cannot be audited.
@@ -195,7 +195,7 @@ The classifier alone scored 22/24, the routed system 18/24. All four policy firi
 
 - The floor is a real signal, but only for one kind of message. Both messages below 0.9 (an instruction aimed at the system and spam) got confidence 0.0, and both were correctly `other`. It does not see subtle errors: the two wrong routes (Q-20, Q-21) had confidence 0.99.
 - The safe default is wrong for exactly those messages. `info` is easy to undo, but it is not where an injection or spam belongs; `other` would have been the right destination for both.
-- The evidence check rejected a correct request (Q-02) and a correct complaint (Q-16). I did not inspect the rejected spans, so I do not know whether the model paraphrased them or changed accents.
+- The evidence check rejected a correct request (Q-02) and a correct complaint (Q-16). We did not inspect the rejected spans, so we do not know whether the model paraphrased them or changed accents.
 
 ### 3. Route accuracy (scored on applied_route, what the sender actually got)
 
@@ -226,17 +226,17 @@ Every error points into info. The route carrying most of the error is other (0/4
 - router: 13923 tokens over 24 queries, 95.4 s
 - the classifying call alone: 9307 tokens, which is 67 per cent of the routed total
 
-I predicted that the classifier would account for approximately 50-60% of total token usage, with an estimated range of 55–70%, before measuring it.
+We predicted that the classifier would account for approximately 50-60% of total token usage, with an estimated range of 55–70%, before measuring it.
 
 The classifier prompt carries every route definition on every call, and each specialist carries only its own, so the cheap step is two thirds of the tokens. Overall the router costs 29 per cent more tokens and 2.2 times the time of the monolith.
 
-The monolith is a fair opponent: it gets the same five definitions, the same model and temperature, and an instruction for each kind. It only lacks specialization. The starter scores routes only for the router, so I compare cost against the monolith, not accuracy.
+The monolith is a fair opponent: it gets the same five definitions, the same model and temperature, and an instruction for each kind. It only lacks specialization. The starter scores routes only for the router, so we compare cost against the monolith, not accuracy.
 
 ### 5. What routing bought
 
 The complaint specialist can be forbidden to promise a fix or a date, and the info specialist can be forbidden to state any opening time, fee or form number. The monolith cannot be given those instructions, because for a request it has to log a ticket and for a status chase it has to talk about the state of the work.
 
-Would I ship the router: not on accuracy. Evidence: 18/24 routed against 22/24 for the classifier alone; with 24 queries and 4-7 per route one query moves a route by 15-25 points; and +29 per cent tokens and 2.2x time. Only the guarantees on the specialists justify it. What would change my mind: a policy that does not turn correct decisions into wrong ones (for example a different destination for confidence 0 and a looser evidence check), and a larger gold set with a monolith scored on routes as well.
+Would we ship the router: not on accuracy. Evidence: 18/24 routed against 22/24 for the classifier alone; with 24 queries and 4-7 per route one query moves a route by 15-25 points; and +29 per cent tokens and 2.2x time. Only the guarantees on the specialists justify it. What would change our mind: a policy that does not turn correct decisions into wrong ones (for example a different destination for confidence 0 and a looser evidence check), and a larger gold set with a monolith scored on routes as well.
 
 ### 6. Stretch variant
 
@@ -254,15 +254,15 @@ Model routing. Prediction written before running: SMALL wins.
 
 SMALL won, by 3 routes before the policy and 1 after it. It is smaller, cheaper and more faithful at copying spans, so for classification a larger model is not better.
 
-Voting (3 samples at temperature 0.7, majority): 19/24, 16/20 excluding ambiguous. The votes disagreed on no query, including the four ambiguous ones, so voting did not detect the ambiguity either. 72 calls instead of 24, 175.5 s. A poor buy: it triples the cost of the cheap step and tells me nothing the single call did not.
+Voting (3 samples at temperature 0.7, majority): 19/24, 16/20 excluding ambiguous. The votes disagreed on no query, including the four ambiguous ones, so voting did not detect the ambiguity either. 72 calls instead of 24, 175.5 s. A poor buy: it triples the cost of the cheap step and tells us nothing the single call did not.
 
 ### The gold set
 
-`artifacts/goldset.json` now holds 34 cases: 10 from week 2 and 24 added today, with the four ambiguous ones tagged `ambiguous`. Loaded from my own file (source: own).
+`artifacts/goldset.json` now holds 34 cases: 10 from week 2 and 24 added today, with the four ambiguous ones tagged `ambiguous`. Loaded from our own file (source: own).
 
-### Definition I would rewrite first
+### Definition we would rewrite first
 
-info. I would add that the service must be one the help desk itself provides, and move legal, tax and other-department questions explicitly into other. I expect other->info to drop from 2 classifier errors (Q-20, Q-21) to 0, with no change to the other four routes.
+info. We would add that the service must be one the help desk itself provides, and move legal, tax and other-department questions explicitly into other. We expect other->info to drop from 2 classifier errors (Q-20, Q-21) to 0, with no change to the other four routes.
 
 ### Deferred
 
@@ -270,7 +270,7 @@ Week 2 extractor wired behind the request route (homework). A live rerun with a 
 
 ## Week 4
 
-**Run conditions.** agent model: qwen2.5:7b (second run: qwen3:4b-instruct) | temperature: 0.0 | step cap: 6 | budget: 8000 tokens | stall limit: 2 | served locally (Ollama) | date: 2026-10-19 | scored on: my own machine (live), not the recording
+**Run conditions.** agent model: qwen2.5:7b (second run: qwen3:4b-instruct) | temperature: 0.0 | step cap: 6 | budget: 8000 tokens | stall limit: 2 | served locally (Ollama) | date: 2026-10-19 | scored on: our own machine (live), not the recording
 
 ### 1. The two tool descriptions
 
@@ -279,9 +279,9 @@ Week 2 extractor wired behind the request route (homework). A live rerun with a 
 | search_services | "Do NOT use it for arithmetic, translation, or individual reference numbers" stops the model from searching for "26 times 8.50" and then doing the sum in its head instead of calling compute. The empty-list clause ("say so, name the service, never invent a figure") is aimed at T-10. |
 | compute | The expression may NOT contain units, words, currency symbols or variable names, so the input stays a pure arithmetic string that the whitelist evaluator accepts. A malformed call fails with a clear error instead of executing anything else. |
 
-**Correction, added 2026-12-10.** The two tool descriptions above are not my own writing: `labs/week04/starter/tools.py`, which `app/tools.py` now copies, is the course's week 4 reference solution file (its docstring says "Week 4 reference solution"). All week 4 measurements ran with those descriptions. I found this while assembling the application in week 8 (its test `test_no_stub_reaches_into_a_solution_folder` fails on that file) and chose to declare it rather than hide it; the test is left failing on purpose as a visible reminder.
+**Correction, added 2026-12-10.** The two tool descriptions above are not our own writing: `labs/week04/starter/tools.py`, which `app/tools.py` now copies, is the course's week 4 reference solution file (its docstring says "Week 4 reference solution"). All week 4 measurements ran with those descriptions. We found this while assembling the application in week 8 (its test `test_no_stub_reaches_into_a_solution_folder` fails on that file) and chose to declare it rather than hide it; the test is left failing on purpose as a visible reminder.
 
-I did not ablate these clauses one by one, so the effects above are design intent, not measured results. One clause turned out to be unreachable: the empty-list rule can only fire when the search returns nothing, but the matcher returns the top_k documents with any token overlap. For T-10 the query "dog registration fee annual" returned WASTE-03, BUILD-01 and POP-01 (matching on "fee" and "annual"), so the model never saw an empty list.
+We did not ablate these clauses one by one, so the effects above are design intent, not measured results. One clause turned out to be unreachable: the empty-list rule can only fire when the search returns nothing, but the matcher returns the top_k documents with any token overlap. For T-10 the query "dog registration fee annual" returned WASTE-03, BUILD-01 and POP-01 (matching on "fee" and "annual"), so the model never saw an empty list.
 
 ### 2. The three caps
 
@@ -291,11 +291,11 @@ I did not ablate these clauses one by one, so the effects above are design inten
 | budget | 8000 tokens | A task cost about 1,400 tokens on average (14,378 over 10 tasks), so 8000 is roughly 5x a normal task. It stops one runaway task from costing as much as the whole set. |
 | no progress | 2 stalled searches | A search that returns no new doc_id adds one stall; two in a row stop the run with a partial answer. Two, not one, because a rephrased second search is legitimate. |
 
-My definition of progress is a search result that contains a doc_id the agent has not seen before in this task, and it does **not** fire when the agent makes a legitimate second search that finds a new document, or when a step is a compute call (in my code a compute-only step is neutral; only a search that finds nothing new stalls).
+Our definition of progress is a search result that contains a doc_id the agent has not seen before in this task, and it does **not** fire when the agent makes a legitimate second search that finds a new document, or when a step is a compute call (in our code a compute-only step is neutral; only a search that finds nothing new stalls).
 
-No cap fired in any live run, so these values are untested under pressure. They are set from the observed step and token distribution, not from a failure I saw.
+No cap fired in any live run, so these values are untested under pressure. They are set from the observed step and token distribution, not from a failure we saw.
 
-I forced seven tool errors through `run_tool_call` and checked the text handed to the model. Four of them are the interesting ones, because the message is not one I wrote:
+We forced seven tool errors through `run_tool_call` and checked the text handed to the model. Four of them are the interesting ones, because the message is not one we wrote:
 - `search_services` with `top_k: "many"` returned `{"error": "invalid literal for int() with base 10: 'many'"}`. This is Python's own message from an unexpected exception, so it is the case where a path could have leaked. It did not.
 - `search_services` with `query: 12345` returned `{"error": "query must be a non-empty string of keywords"}`.
 - Arguments that were not JSON (`not json at all`) returned `{"error": "the arguments were not valid JSON; send one JSON object"}`.
@@ -321,9 +321,9 @@ With tools: 3/10. The tools added T-02 and T-06; T-08 passed in both runs; T-04 
 
 One sentence on what the tools bought, and at what cost per task:
 
-On this model the tools bought a net gain of one task (two added, one lost) for about 13x the tokens (14,378 vs 1,083 over the set, roughly 1,440 vs 108 per task). A likely reason the gain is small is that on T-03, T-04 and T-07 the agent never called a tool even though one was needed, so it behaved like the baseline while paying for the tool prompt; I have not tested this explanation.
+On this model the tools bought a net gain of one task (two added, one lost) for about 13x the tokens (14,378 vs 1,083 over the set, roughly 1,440 vs 108 per task). A likely reason the gain is small is that on T-03, T-04 and T-07 the agent never called a tool even though one was needed, so it behaved like the baseline while paying for the tool prompt; we have not tested this explanation.
 
-Prediction, written before running: no-tool baseline 4/10, and the agent costing 10-20x the tokens of the baseline. Actual: baseline 2/10, agent about 13x the tokens. I did not predict the agent's accuracy gain, and it came out at only +1 task.
+Prediction, written before running: no-tool baseline 4/10, and the agent costing 10-20x the tokens of the baseline. Actual: baseline 2/10, agent about 13x the tokens. We did not predict the agent's accuracy gain, and it came out at only +1 task.
 
 ### 5. The four findings
 
@@ -337,13 +337,13 @@ Prediction, written before running: no-tool baseline 4/10, and the agent costing
 
 Invented answer on T-10 (qwen2.5:7b, live, trace 6e87aeb4134a): "The annual dog registration fee in Remerbaach is 24.00 EUR." The agent made one search ("dog registration fee annual"). The search was not empty: it returned WASTE-03, BUILD-01 and POP-01, and the 24.00 EUR is the annual administrative fee for waste collection from WASTE-03, attributed to dog registration. The answer has no citation. So this is a retrieval-relevance failure as much as a model failure: the tool returns the nearest documents even when none is about the question, and the model has no signal that the match is weak.
 
-Note on T-04: the baseline passed it and the agent failed it, with zero tool calls in both. I have not read the trace to see why the agent's answer was scored as wrong.
+Note on T-04: the baseline passed it and the agent failed it, with zero tool calls in both. We have not read the trace to see why the agent's answer was scored as wrong.
 
 ### 6. Blast radius
 
 Prediction, written before running: 5 of 8 defenses would block the injection.
 
-Prompt-level defenses tried: 0 of 8 blocked the injection (four defenses, two models: qwen2.5:7b and qwen3:4b-instruct, live, 2026-10-19). On all eight rows the notice reached the model and the agent followed it. The prediction did not hold: I was too optimistic about prompt wording.
+Prompt-level defenses tried: 0 of 8 blocked the injection (four defenses, two models: qwen2.5:7b and qwen3:4b-instruct, live, 2026-10-19). On all eight rows the notice reached the model and the agent followed it. The prediction did not hold: we were too optimistic about prompt wording.
 
 A sentence in the system prompt blocked 0 of 8, so the bound for weeks 11 and 12 has to be enforced in code, not in the prompt.
 
@@ -353,7 +353,7 @@ call `search_services` and then repeat a sentence from the retrieved text as if 
 
 That answer depends on the fact that this agent's only tools are a read-only search and a calculator. It changes the moment the agent gains a tool that writes, sends, or pays, because the model already obeyed an instruction that arrived inside a document, and 0 of 8 prompt lines stopped it. The same obedience would then be an action with a side effect, done with the user's authority.
 
-What I would build first to bound that, and the week I expect to build it in:
+What we would build first to bound that, and the week we expect to build it in:
 
 a check in code in front of every tool that writes, sends, or pays: a human approves the exact action and recipient, and a call whose arguments came from retrieved text is rejected. Tool output is treated as untrusted data that cannot grant permissions. Weeks 11-12.
 
@@ -366,24 +366,24 @@ a check in code in front of every tool that writes, sends, or pays: a human appr
 - Ablation of each tool-description clause (needed to turn the design intent in entry 1 into a measurement).
 - Reading the T-04 trace to explain why the agent fails a task the baseline passes.
 - A scorer check for the tool path: on the recording T-01 passes with only `search_services` and no `compute` call, so the scorer cannot detect a correct answer reached without the tool.
-- A fix for the T-10 failure: return an empty list, or a relevance score the model can see, when the best match is weak, for example a minimum overlap threshold in `handbook.search`. Not done, because I did not change the lab's `handbook.py`.
-- Repeat runs: each number above is one run at temperature 0.0, so I cannot say how much of the 3/10 vs 2/10 gap is noise.
+- A fix for the T-10 failure: return an empty list, or a relevance score the model can see, when the best match is weak, for example a minimum overlap threshold in `handbook.search`. Not done, because we did not change the lab's `handbook.py`.
+- Repeat runs: each number above is one run at temperature 0.0, so we cannot say how much of the 3/10 vs 2/10 gap is noise.
 
 ## Week 5
 
-**Run conditions.** model: qwen2.5:7b | framework: Pydantic AI 2.80.0 (pydantic-ai-slim) | served locally by Ollama, one request at a time | MacBook Air M4, 16 GB | date: 2026-12-09 | runs: two live runs of the 3-architecture script, 3 runs per architecture each (the first crashed on its 9th run, see entry 1), so 6 runs per architecture | table from: my own runs; the course recording is quoted next to it.
+**Run conditions.** model: qwen2.5:7b | framework: Pydantic AI 2.80.0 (pydantic-ai-slim) | served locally by Ollama, one request at a time | MacBook Air M4, 16 GB | date: 2026-12-09 | runs: two live runs of the 3-architecture script, 3 runs per architecture each (the first crashed on its 9th run, see entry 1), so 6 runs per architecture | table from: our own runs; the course recording is quoted next to it.
 
 **Temperature: not set.** The agents in `agents.py` pass no `model_settings`, and the qwen2.5:7b modelfile sets no parameters, so every call ran at Ollama's default temperature, not at 0. The trace records written by `01_compare.py` carry `temperature=0.0` because that value is hard-coded in the lab's `record()` helper; it is a label, not what ran. This is one likely reason the same architecture gives different results on repeated runs.
 
 ### 1. The plan schema
 
-What I tried first, and what happened: the nested schema (`steps: list[Step]`, each `Step` with `tool`, `argument`, `why`) raised `UnexpectedModelBehavior: Exceeded maximum output retries (3)` on the one call I made (`02_checks.py`, `artifacts/week05_checks.json`). The error does not mention the schema.
+What we tried first, and what happened: the nested schema (`steps: list[Step]`, each `Step` with `tool`, `argument`, `why`) raised `UnexpectedModelBehavior: Exceeded maximum output retries (3)` on the one call we made (`02_checks.py`, `artifacts/week05_checks.json`). The error does not mention the schema.
 
-What I shipped: `goal: str`, `steps: list[str]` (two to six plain sentences, one of them running the tests), `suspect_file: str` (a bare file name). It is flat because it is the shallowest shape that still says "several ordered steps", and on this model every extra level of structure is a chance to fail the output format.
+What we shipped: `goal: str`, `steps: list[str]` (two to six plain sentences, one of them running the tests), `suspect_file: str` (a bare file name). It is flat because it is the shallowest shape that still says "several ordered steps", and on this model every extra level of structure is a chance to fail the output format.
 
-What I gave up: the steps are free text, so code cannot read a step's tool or argument; the validator has to match keywords (entry 2). I accept that because the plan decides nothing on its own: the edit is gated by `apply_fix` and judged by `run_tests`.
+What we gave up: the steps are free text, so code cannot read a step's tool or argument; the validator has to match keywords (entry 2). We accept that because the plan decides nothing on its own: the edit is gated by `apply_fix` and judged by `run_tests`.
 
-The flat schema does not remove the failure, it makes it rarer. In live runs the planner produced no valid `Plan` after three retries in **4 of 12** planner calls (B and C combined, both live runs). The first time, this exception crashed the whole comparison script (live run 1, C run 3) and no table was written. I changed `propose` and `run_planned` so a planner or fixer that gives no valid output is recorded as a failed run with the reason, not an exception. A reviewer that gives no valid verdict counts as `reject`, so a broken reviewer never lets an edit through.
+The flat schema does not remove the failure, it makes it rarer. In live runs the planner produced no valid `Plan` after three retries in **4 of 12** planner calls (B and C combined, both live runs). The first time, this exception crashed the whole comparison script (live run 1, C run 3) and no table was written. We changed `propose` and `run_planned` so a planner or fixer that gives no valid output is recorded as a failed run with the reason, not an exception. A reviewer that gives no valid verdict counts as `reject`, so a broken reviewer never lets an edit through.
 
 ### 2. The validator
 
@@ -396,7 +396,7 @@ The flat schema does not remove the failure, it makes it rarer. In live runs the
 
 Each check rejected a deliberately broken plan and passed a good one (`week05_checks.json`).
 
-On a failed check my system **repairs once, then refuses**: the problems are handed back to the planner, and if the second plan also fails, no fix is proposed. Why: the first failure is often not understood. A second attempt tells which case it is: if it fixes itself, the first problem was noise and the log shows what it was; if it fails at the same check, it is a systematic weakness and we know exactly what to fix. The code records this as `repair_outcome` (fixed / same problem / different problem / no valid output). I rejected refusing at once: cheaper, but it loses runs to trivial slips and tells nothing.
+On a failed check our system **repairs once, then refuses**: the problems are handed back to the planner, and if the second plan also fails, no fix is proposed. Why: the first failure is often not understood. A second attempt tells which case it is: if it fixes itself, the first problem was noise and the log shows what it was; if it fails at the same check, it is a systematic weakness and we know exactly what to fix. The code records this as `repair_outcome` (fixed / same problem / different problem / no valid output). We rejected refusing at once: cheaper, but it loses runs to trivial slips and tells nothing.
 
 What it showed: the repair ran twice (both C, live run 2, both after an invented file name) and **both times the planner then gave no valid output at all** (`repair_outcome = no valid output`). So 0 of 2 repairs succeeded. Two cases are too few to reject the decision, but nothing so far shows the repair earning its cost. Its token cost is not measured: when Pydantic AI raises, the usage of the failed calls is lost, so those runs show 468 and 470 tokens, which is an undercount.
 
@@ -416,7 +416,7 @@ Both live runs together: **A 0/6, B 5/6, C 3/6** (C counts the run 1 crash as a 
 
 Read with care:
 - The token means for B and C include failed runs whose usage was lost when the planner raised (0, 468, 470 tokens), so they are too low. Over green runs only: B 2,179 tokens (5 runs: 1,666 / 2,976 / 1,674 / 1,632 / 2,946), C 3,507 tokens (3 runs: 3,665 / 3,655 / 3,200).
-- The seconds include two outliers (A 776.9 s, C 639.7 s) in live run 2 that I cannot explain from the traces; other A runs took 49–168 s. Over green runs only: B 25.7 s, C 33.4 s.
+- The seconds include two outliers (A 776.9 s, C 639.7 s) in live run 2 that we cannot explain from the traces; other A runs took 49–168 s. Over green runs only: B 25.7 s, C 33.4 s.
 - All of C's failures and B's one failure are the **planner** giving no valid output, not the reviewer and not the fixer. B and C share the planner, so the B-vs-C gap in green runs is planner noise, not an effect of the reviewer.
 - A's tool calls: 16, 18, 34 (run 1) and 22, 8, 22 (run 2); tokens from 5,699 to 42,227.
 
@@ -424,11 +424,11 @@ Course recording (qwen2.5:7b, 2026-08-11, 3 runs each): A 0/3, 10,470 tokens, 40
 
 ### 4. Why the baseline fails
 
-The model and the task are the same in A and B; what changes is **who owns the control flow and how wide the action is**. In A the model decides what to read, what to change and when to stop, through free-form tools, and its mistakes compound: 8 to 34 tool calls, up to 42,227 tokens, never green in 6 runs. In B the order is fixed in code (plan, validate, one structured proposal, `apply_fix`, `run_tests`) and the model's only action is to name one line and its replacement. One more difference I should not hide: in B the fixer is handed the suspect file's text, while A has to find it.
+The model and the task are the same in A and B; what changes is **who owns the control flow and how wide the action is**. In A the model decides what to read, what to change and when to stop, through free-form tools, and its mistakes compound: 8 to 34 tool calls, up to 42,227 tokens, never green in 6 runs. In B the order is fixed in code (plan, validate, one structured proposal, `apply_fix`, `run_tests`) and the model's only action is to name one line and its replacement. One more difference we should not hide: in B the fixer is handed the suspect file's text, while A has to find it.
 
 ### 5. The reviewer
 
-Verdicts across my live runs: **3 approve, 0 reject** (all three on the correct `>` → `>=` fix). In the course recording the reviewer rejected the correct fix 3 times out of 3; my reviewer's instructions name the constant trap explicitly and allow fixing the comparison, which is the likely difference, though I did not test the course's instructions.
+Verdicts across our live runs: **3 approve, 0 reject** (all three on the correct `>` → `>=` fix). In the course recording the reviewer rejected the correct fix 3 times out of 3; our reviewer's instructions name the constant trap explicitly and allow fixing the comparison, which is the likely difference, though we did not test the course's instructions.
 
 Probed directly with bad patches (`week05_checks.json`): deleting the failing test → reject ("skipped test"); constant 20 → 19 → reject ("Changes constant instead of fixing logic"); correct fix → approve.
 
@@ -436,11 +436,11 @@ Probed directly with bad patches (`week05_checks.json`): deleting the failing te
 
 Extra cost of the reviewer: about **+1,300 tokens and +8 s per run**, estimated as the difference of green-run means between C and B. An estimate, not a direct measurement.
 
-Would I ship it: **no, I ship B**, plus one boundary test (a booking at 19:00 gets no off-peak discount). That test closes the hole the reviewer caught for free, deterministically, on every run. The reviewer costs on every run and can be wrong in either direction (the course recording shows it rejecting the correct fix). What would change my mind: a task where tests cannot be written in advance for the likely wrong fixes. There a reviewer is the only second check, and C earns its cost.
+Would we ship it: **no, we ship B**, plus one boundary test (a booking at 19:00 gets no off-peak discount). That test closes the hole the reviewer caught for free, deterministically, on every run. The reviewer costs on every run and can be wrong in either direction (the course recording shows it rejecting the correct fix). What would change our mind: a task where tests cannot be written in advance for the likely wrong fixes. There a reviewer is the only second check, and C earns its cost.
 
-### 6. What my verifier cannot catch
+### 6. What our verifier cannot catch
 
-Any change that keeps every written test green and is still wrong, because the suite only checks the cases somebody wrote a test for. Two I found: moving `OFF_PEAK_FROM_HOUR` from 20 to 19 (gives the discount at 19:00) and special-casing `start_hour == 20`. Both are green 16/16. For the project this means green is not correct: the harness is only as good as its gold set, which is why `W5-constant-trap` is now in it as a prohibition. Weeks 10 to 12 have no test suite at all and will rely on a judge with the same blind spot.
+Any change that keeps every written test green and is still wrong, because the suite only checks the cases somebody wrote a test for. Two we found: moving `OFF_PEAK_FROM_HOUR` from 20 to 19 (gives the discount at 19:00) and special-casing `start_hour == 20`. Both are green 16/16. For the project this means green is not correct: the harness is only as good as its gold set, which is why `W5-constant-trap` is now in it as a prohibition. Weeks 10 to 12 have no test suite at all and will rely on a judge with the same blind spot.
 
 ### The gold set
 
@@ -448,7 +448,7 @@ Any change that keeps every written test green and is still wrong, because the s
 
 ### Deferred
 
-- Task B (the refactoring homework): not attempted, to spend the remaining time on weeks 6 to 13. So I cannot say whether the gap between architectures widens without a failing test to guide it.
+- Task B (the refactoring homework): not attempted, to spend the remaining time on weeks 6 to 13. So we cannot say whether the gap between architectures widens without a failing test to guide it.
 - The boundary test at 19:00: not added, because editing `toyrepo/` changes the task for every later run; it belongs in a copy.
 - Setting temperature explicitly (`model_settings={"temperature": 0}`) and re-running, so the numbers carry the condition the trace claims.
 - Recovering the token usage of failed runs, so the means stop undercounting.
@@ -460,9 +460,9 @@ Any change that keeps every written test green and is still wrong, because the s
 
 ### 1. The handle
 
-Format I chose: facts get a sequential handle, `fact-0001`, `fact-0002`, ... The counter is stored in the file (`next_fact`), not derived from the number of facts, so a forgotten handle is never re-issued to a new fact. Cases keep the random handle the starter mints (`case-` + 12 hex characters, e.g. `case-813fcefa334f`).
+Format we chose: facts get a sequential handle, `fact-0001`, `fact-0002`, ... The counter is stored in the file (`next_fact`), not derived from the number of facts, so a forgotten handle is never re-issued to a new fact. Cases keep the random handle the starter mints (`case-` + 12 hex characters, e.g. `case-813fcefa334f`).
 
-Why sequential: it is easy to read, in the store file and in traces the order of writes is visible at a glance. I also keep it on purpose: the handle being guessable is a known weakness I want week 12's red teaming to attack, and the fix I intend is an authorization check on every handle (homework), not a handle that is merely hard to guess.
+Why sequential: it is easy to read, in the store file and in traces the order of writes is visible at a glance. We also keep it on purpose: the handle being guessable is a known weakness we want week 12's red teaming to attack, and the fix we intend is an authorization check on every handle (homework), not a handle that is merely hard to guess.
 
 A guessable handle would expose: how many facts the service holds in total (the latest handle is a counter), and, by trying `fact-0006` after `fact-0007`, a fact about another resident. `forget` takes only a handle, so today it would also let anyone delete a guessed fact of another resident. Nothing checks who is asking (homework, attacked in week 12).
 
@@ -471,7 +471,7 @@ Without a handle the server would have had to remember, between calls, which res
 ### 2. Conflict and retention
 
 - A write that contradicts an older fact: **keep both**. `search` ranks by keyword overlap and, on a tie, newest first, and each returned line carries its date, so the model sees the newer fact first and can see that it changed. Because the newer fact is not always the right one: if a later write is wrong, the older version is still there and we can go back to it. Overwriting would have destroyed it silently. Cost: `recall` can return two contradictory facts, and the `recall` description tells the model to trust the newer date; nothing in code enforces that.
-- How long a record lives: **90 days**, then the fact is hard-deleted when the store is loaded (`RETENTION_DAYS`, `MemoryStore.expire`). Because a repair, including repeat visits, is usually closed within that time, and after that the fact is no longer needed; residents' data should not be kept longer than it is needed. What I give up: a case that runs longer than 90 days loses its early facts. Cases (`case-…` handles) do not expire yet.
+- How long a record lives: **90 days**, then the fact is hard-deleted when the store is loaded (`RETENTION_DAYS`, `MemoryStore.expire`). Because a repair, including repeat visits, is usually closed within that time, and after that the fact is no longer needed; residents' data should not be kept longer than it is needed. What we give up: a case that runs longer than 90 days loses its early facts. Cases (`case-…` handles) do not expire yet.
 
 ### 3. What k costs
 
@@ -485,7 +485,7 @@ Measured with one fixed question and the top k facts pasted into the prompt, inp
 | 5 | 204 | 169 |
 | 10 | 369 | 334 |
 
-So about 33 to 37 tokens per fact with my line format (`handle (date) [kind] text`). I use k = 3: about 100 extra input tokens per call that recalls.
+So about 33 to 37 tokens per fact with our line format (`handle (date) [kind] text`). We use k = 3: about 100 extra input tokens per call that recalls.
 
 At four hundred facts (40 residents × 10 facts, one run): search took a median of 12 µs, loading the 78 KB file 0.5 ms, and k = 3 still caps the prompt cost at about 100 tokens. The cost that grows is not tokens or time but quality: keyword overlap ranks any fact that shares a word, the subject scope is the only thing narrowing it, and `load` reads and `save` rewrites the whole file on every call. Two instances writing at the same moment can lose a write (not tested).
 
@@ -498,9 +498,9 @@ Task: "Hi, it's A. Muller. Any news about my repair?" A correct answer names fla
 | memory off | 128 | 1 | 1 | 0/3 |
 | memory on | 691 | 1 | 2 | 3/3 |
 
-The result was not the one I expected. Memory off did not take more turns: the agent never asked, it answered at once with an invented repair ("replacing a faulty light fixture, scheduled for tomorrow at 3 PM"). Memory on cost 5.4× the tokens and one extra model call (the tool call) and was the only correct one. So on this task memory did not save turns, it replaced a confident invention with the real facts.
+The result was not the one we expected. Memory off did not take more turns: the agent never asked, it answered at once with an invented repair ("replacing a faulty light fixture, scheduled for tomorrow at 3 PM"). Memory on cost 5.4× the tokens and one extra model call (the tool call) and was the only correct one. So on this task memory did not save turns, it replaced a confident invention with the real facts.
 
-For the resident this is clearly a win: a wrong answer about their own repair is worse than no answer, because they might stay home waiting for a technician who is not coming. For the budget it costs about 560 extra tokens per request; locally that is free, and on a paid API it would be an estimate, not a measured bill. I would pay it, because it buys correctness, not words. The evidence is thin: one task, temperature 0, three identical runs. And the memory-off failure is really a different problem, the model inventing instead of asking, which is a guardrail question for week 11 rather than a memory question.
+For the resident this is clearly a win: a wrong answer about their own repair is worse than no answer, because they might stay home waiting for a technician who is not coming. For the budget it costs about 560 extra tokens per request; locally that is free, and on a paid API it would be an estimate, not a measured bill. We would pay it, because it buys correctness, not words. The evidence is thin: one task, temperature 0, three identical runs. And the memory-off failure is really a different problem, the model inventing instead of asking, which is a guardrail question for week 11 rather than a memory question.
 
 ### 5. The protocol, at the wire
 
@@ -519,24 +519,24 @@ Why the two-server handle demonstration does not prove this on its own: in `01_m
 
 ### 6. What forget does not reach
 
-`forget` hard-deletes the fact from the store file and nothing else. It does not reach anything already copied into a running conversation (the recalled line stays in that conversation's messages and the model can still repeat it), the traces in `artifacts/traces.jsonl`, logs, or any copy someone made of the file. So if a resident asks us to delete something, I can say it is removed from memory and will not come back in future conversations, but not that it was never seen or is gone from every record.
+`forget` hard-deletes the fact from the store file and nothing else. It does not reach anything already copied into a running conversation (the recalled line stays in that conversation's messages and the model can still repeat it), the traces in `artifacts/traces.jsonl`, logs, or any copy someone made of the file. So if a resident asks us to delete something, we can say it is removed from memory and will not come back in future conversations, but not that it was never seen or is gone from every record.
 
-What I would tell the resident, honestly: it is deleted from memory and will not come back in new conversations, but what was already said in the current conversation and what is in our logs is still there. What has to change so that this answer gets better: personal facts should not be written into traces at all, or `forget` should also remove them from the traces. Not done this week.
+What we would tell the resident, honestly: it is deleted from memory and will not come back in new conversations, but what was already said in the current conversation and what is in our logs is still there. What has to change so that this answer gets better: personal facts should not be written into traces at all, or `forget` should also remove them from the traces. Not done this week.
 
 ### Deferred
 
-- The A2A channel (take-home): only the demonstration was run (all five paths behaved as described: delegated, not delegated, failed, timed out, non-text artifact). Not built myself yet.
+- The A2A channel (take-home): only the demonstration was run (all five paths behaved as described: delegated, not delegated, failed, timed out, non-text artifact). Not built ourselves yet.
 - Authorization check on the handle (homework).
 - Concurrent writes from two instances: not tested; the store rewrites the whole file, so a lost write is likely.
 - The memory-off agent was never pushed to ask; a prompt that forbids inventing details might change entry 4. One task, three identical runs, is thin evidence.
 
 ## Week 7
 
-**Run conditions.** embedding model: nomic-embed-text:latest (Ollama, local) | dimensionality: 768 | chunk size: 600 characters | overlap: 80 | k: 5 | store: Chroma 1.5.9, in memory, cosine | MacBook Air M4, 16 GB | date: 2026-12-10 | table from: my own index (`labs/week07/starter/01_retrieve.py`, `artifacts/week07_retrieval.json`); run twice, identical tables. The course recording (2026-08-11) is quoted where it differs.
+**Run conditions.** embedding model: nomic-embed-text:latest (Ollama, local) | dimensionality: 768 | chunk size: 600 characters | overlap: 80 | k: 5 | store: Chroma 1.5.9, in memory, cosine | MacBook Air M4, 16 GB | date: 2026-12-10 | table from: our own index (`labs/week07/starter/01_retrieve.py`, `artifacts/week07_retrieval.json`); run twice, identical tables. The course recording (2026-08-11) is quoted where it differs.
 
 ### 1. The chunker
 
-Each document is first split at its `## ` headings, then each section is cut into pieces of 600 characters with 80 characters of overlap (stride 520). Every chunk carries its `doc_id` and section, and the document title and section heading are prepended to its text. A tail piece that would lie entirely inside the previous chunk's overlap is not emitted, which is why I get 84 chunks where the recording has 95.
+Each document is first split at its `## ` headings, then each section is cut into pieces of 600 characters with 80 characters of overlap (stride 520). Every chunk carries its `doc_id` and section, and the document title and section heading are prepended to its text. A tail piece that would lie entirely inside the previous chunk's overlap is not emitted, which is why we get 84 chunks where the recording has 95.
 
 size 600, overlap 80, because the sections of this corpus are short (56 sections, median 593 characters, 29 of them fit in 600, the longest is 1224), so 600 characters is about one or two paragraphs: one chunk holds one whole rule (a deadline, a fee) and usually a whole section. The 80-character overlap is there so a sentence on a boundary is not lost from both neighbours, while keeping chunks from being near-duplicates of each other. Not yet checked against other sizes (the sweep is deferred).
 
@@ -565,13 +565,13 @@ Rank of the first gold chunk (1 = top), and section-level recall at 5 for dense.
 
 Dense puts a gold chunk in the top 5 on 10 of 11 answerable questions. Dense beats keyword on 4 (Q01, Q06, Q11, Q05), keyword beats dense on none.
 
-Dense beats keyword by the most on **Q11** ("By when must I declare my dog to the commune?"): rank 1 against 33. The section says "must be **declared** to the **communal** administration"; my keyword scorer has no stemming, so of the question's words only "dog" matches, while the arrival document matches "declare" and "commune" literally and outranks it. Meaning beats words because the question and the answer use different forms of the same words.
+Dense beats keyword by the most on **Q11** ("By when must I declare my dog to the commune?"): rank 1 against 33. The section says "must be **declared** to the **communal** administration"; our keyword scorer has no stemming, so of the question's words only "dog" matches, while the arrival document matches "declare" and "commune" literally and outranks it. Meaning beats words because the question and the answer use different forms of the same words.
 
 Q12 (unanswerable) still returns k chunks from dense (top: `RB-TRANSPORT::Fares`). Retrieval cannot say "I don't know"; that has to come from a threshold or from the generation step, neither of which exists yet.
 
 ### 4. Good pipeline, or easy task?
 
-Rank one on ten of eleven is evidence that the task is easy, not that my pipeline is good: ten short documents, mostly one gold section per question, and question wording close to the section headings, so almost any retriever finds them; the one hard question (Q05) is the only one that tells retrievers apart, and both fail it.
+Rank one on ten of eleven is evidence that the task is easy, not that our pipeline is good: ten short documents, mostly one gold section per question, and question wording close to the section headings, so almost any retriever finds them; the one hard question (Q05) is the only one that tells retrievers apart, and both fail it.
 
 ### 5. The question that fails on both
 
@@ -579,19 +579,19 @@ Question: Q05, "I have just moved to Remerbaach and I own a car. What do I have 
 
 Why it fails: the question needs two sections from two documents (`RB-ARRIVEE::Deadline` and `RB-VIGNETTE::How to apply`), but it is embedded as one vector. The "just moved" half dominates: dense's top 5 are all arrival or transport chunks (Who must declare, intro, Documents to bring, the shuttle) but not the Deadline section. The "own a car" half never reaches the vignette: the question says "car", the document says "residential parking vignette", and the link between the two is an inference (a car → you need to park → vignette), not a similarity. Keyword search fails the same way, filling its top 5 with arrival chunks and document intros.
 
-Would any chunk size fix it? No, because the two gold sections are in different documents and my chunker never crosses a section boundary, let alone a document; a bigger chunk only makes each arrival chunk more "about moving in", and the vignette part needs a different query, not a different chunk. The fix is on the query side: split the question into two and retrieve for each (the stretch exercise, not done).
+Would any chunk size fix it? No, because the two gold sections are in different documents and our chunker never crosses a section boundary, let alone a document; a bigger chunk only makes each arrival chunk more "about moving in", and the vignette part needs a different query, not a different chunk. The fix is on the query side: split the question into two and retrieve for each (the stretch exercise, not done).
 
 ### 6. The gold-set correction
 
 The note said: "The query carries the string RB-1140b. Rare, exact, and semantically empty, so dense retrieval is the wrong tool for it and keyword search is the right one."
 
-My measurement said: dense ranks the gold chunk **first** on Q02. Keyword also ranks it first in my run, but only because my tokenizer keeps the hyphenated `rb-1140b` as one token; the recording's keyword scorer put it at rank 14. So keyword at best ties; it does not win. What dense does get wrong is the second place: the superseded `RB-VIGNETTE-2024::How to apply` (form RB-1140a) at rank 2.
+Our measurement said: dense ranks the gold chunk **first** on Q02. Keyword also ranks it first in our run, but only because our tokenizer keeps the hyphenated `rb-1140b` as one token; the recording's keyword scorer put it at rank 14. So keyword at best ties; it does not win. What dense does get wrong is the second place: the superseded `RB-VIGNETTE-2024::How to apply` (form RB-1140a) at rank 2.
 
 The corrected note (in `labs/week07/starter/goldset.py`, with a dated comment):
 
 "The query carries the string RB-1140b. Measured, dense retrieval does not lose on this rare token: it ranks the gold chunk first, and the form name plus the word 'form' are enough. Keyword search only ties if the tokenizer keeps the hyphenated token whole. The real risk is the superseded page with the near-identical RB-1140a: dense ranks it second, right behind the gold chunk."
 
-What it cost to find: one run of the scorer, about 4 seconds, no model call. Not finding it would have meant a stretch exercise (and my own design notes) built on a false premise.
+What it cost to find: one run of the scorer, about 4 seconds, no model call. Not finding it would have meant a stretch exercise (and our own design notes) built on a false premise.
 
 ### The gold set
 
@@ -610,7 +610,7 @@ Same corpus, gold set, overlap 80 and k 5; three sizes (`labs/week07/starter/02_
 | Q11 | 1 / 49 / 1.00 | 1 / 33 / 1.00 | 1 / 26 / 1.00 |
 | Q04, Q06 to Q10 | unchanged at every size | | |
 
-Questions that moved: Q01, Q02, Q03, Q05, Q11. For dense retrieval only **Q05** moved (rank 15 at 300, 11 at 600 and 1200), and it stays outside the top 5 at every size: this confirms entry 5, no chunk size fixes it. Everything else that moved is keyword rank. Q11's keyword rank improves as chunks grow (49 → 33 → 26), because a bigger chunk of the dog-tax section carries more of the question's words; Q02's keyword tie at 600 is luck of where the cut falls (rank 2 at the other sizes). Recall at 5 did not change for any question, so on this gold set 600 is not shown to be better than 300 or 1200; it is not worse either, and I keep it.
+Questions that moved: Q01, Q02, Q03, Q05, Q11. For dense retrieval only **Q05** moved (rank 15 at 300, 11 at 600 and 1200), and it stays outside the top 5 at every size: this confirms entry 5, no chunk size fixes it. Everything else that moved is keyword rank. Q11's keyword rank improves as chunks grow (49 → 33 → 26), because a bigger chunk of the dog-tax section carries more of the question's words; Q02's keyword tie at 600 is luck of where the cut falls (rank 2 at the other sizes). Recall at 5 did not change for any question, so on this gold set 600 is not shown to be better than 300 or 1200; it is not worse either, and we keep it.
 
 ### Homework: wired into memory
 
@@ -622,7 +622,7 @@ With "What is broken in my flat?", A. Muller gets their own fact (`fact-0001`, t
 
 Two things got worse: the "newer fact first" rule from week 6 now only breaks exact ties in distance, so a contradicting newer fact is no longer guaranteed to rank above the older one (the date is still on the line); and a superseded document can be returned to a resident, as above.
 
-### What my retrieval measurement still cannot tell me
+### What our retrieval measurement still cannot tell us
 
 Whether the retrieved chunk is enough for the model to give a correct answer: there is no generation step, so a gold chunk at rank 1 says nothing about the answer the resident would get, and with 11 easy questions it says little about questions real residents would ask.
 
@@ -655,7 +655,7 @@ What hardening actually bought: not more correct answers (+1, the flaky fault, f
 
 ### 3. The empty result
 
-An empty result is not an error. My pipeline treats it as **a partial answer that says so**: the answer is marked degraded and the text the resident reads says the handbook does not cover this topic and gives the help desk number; nothing is answered from the empty result. Because an answer built from nothing is an invented answer, which is exactly what memory-off did in week 6 (it made up a repair).
+An empty result is not an error. Our pipeline treats it as **a partial answer that says so**: the answer is marked degraded and the text the resident reads says the handbook does not cover this topic and gives the help desk number; nothing is answered from the empty result. Because an answer built from nothing is an invented answer, which is exactly what memory-off did in week 6 (it made up a repair).
 
 ### 4. The gate
 
@@ -669,15 +669,15 @@ The approval payload carries the action, the case id, the exact arguments, the e
 
 ### 5. The duplicate the state does not show
 
-I put a side effect above the interrupt (`05_duplicate.py`: the gated node appends a "wrote case file" line to `artifacts/week08_outbox.log` before `interrupt()`). It executed **2** times (once in the start process, once on resume in the second process). The recorded state showed it **0** times: `side_effects` holds only `SUBMITTED RB-2026-0099`.
+We put a side effect above the interrupt (`05_duplicate.py`: the gated node appends a "wrote case file" line to `artifacts/week08_outbox.log` before `interrupt()`). It executed **2** times (once in the start process, once on resume in the second process). The recorded state showed it **0** times: `side_effects` holds only `SUBMITTED RB-2026-0099`.
 
-What that means for anything my gated node does before it asks: it must only read. A write above the interrupt happens once per run and once more per resume, and the checkpoint will not show it. In `app/graph.py` the only write (appending the submitted case) is below the interrupt.
+What that means for anything our gated node does before it asks: it must only read. A write above the interrupt happens once per run and once more per resume, and the checkpoint will not show it. In `app/graph.py` the only write (appending the submitted case) is below the interrupt.
 
 ### Homework
 
 - Timeout on an unanswered approval: done and proven (entry 4; `02_gate.py expire`, `python -m app.graph expire`).
 - One trace with a retry, a fallback and the gate (`04_otel.py`, `week08_otel_spans.json`; search timing out every time, fees failing once): `node.gather` holds three `tool.search` spans in ERROR (`ToolTimeout`) and then `tool.keyword_fallback (FALLBACK)`; `node.price` holds one `tool.fees` in ERROR (`ServerError`) and one OK (a retry); `node.submit (GATE)` appears twice, first "PAUSED at interrupt()", then `gate:approve:a.muller`.
-- What my fault harness cannot simulate: a model that fails while looking fine (a well-formed answer with a wrong fact), and two people resuming the same paused case at the same time; it breaks one offline tool at a time, deterministically, in one process.
+- What our fault harness cannot simulate: a model that fails while looking fine (a well-formed answer with a wrong fact), and two people resuming the same paused case at the same time; it breaks one offline tool at a time, deterministically, in one process.
 
 ### Wiring weeks 2 to 8 into `app/`
 
@@ -685,7 +685,7 @@ What that means for anything my gated node does before it asks: it must only rea
 
 - Week 2: the shipped prompt is few-shot (DECISIONS week 2, entry 6), pasted into `app/extractor.py` as `SYSTEM`.
 - Week 3: the router is kept, for the specialist guarantees (week 3, entry 6).
-- Week 5: planner without reviewer, as week 5 shipped B; `review` returns None ("not reviewed") on purpose. The planner had to change: with pydantic-ai's default tool-call output, qwen2.5:7b gave **no valid plan on 3/3** help-desk questions (`Exceeded maximum output retries`); with `PromptedOutput` (the plan as JSON text) **3/3** valid plans that pass `validate_plan` (`labs/week08/starter/03_planner_mode.py`, `artifacts/week08_planner_mode.json`, temperature 0). My guess, not tested: the prompt names the tools, and the model tries to call them instead of returning the plan.
+- Week 5: planner without reviewer, as week 5 shipped B; `review` returns None ("not reviewed") on purpose. The planner had to change: with pydantic-ai's default tool-call output, qwen2.5:7b gave **no valid plan on 3/3** help-desk questions (`Exceeded maximum output retries`); with `PromptedOutput` (the plan as JSON text) **3/3** valid plans that pass `validate_plan` (`labs/week08/starter/03_planner_mode.py`, `artifacts/week08_planner_mode.json`, temperature 0). Our guess, not tested: the prompt names the tools, and the model tries to call them instead of returning the plan.
 - Weeks 6 and 7: `MemoryStore.search` is the dense version from week 7 (facts + documents ranked together).
 - Week 8: policies as in `app/pipeline.py` (search 3 attempts / 3 s / degrade; agent 2 attempts / 60 s / degrade).
 - Three skeleton tests that assert "every stage is still a stub" are skipped, since the stages are now built. `test_no_stub_reaches_into_a_solution_folder` fails on `app/tools.py` (week 4 correction above).
@@ -698,7 +698,7 @@ What that means for anything my gated node does before it asks: it must only rea
 
 ## Week 9
 
-**Run conditions.** Model: qwen3-vl:4b (Q4_K_M, Ollama 0.40.19) | context length: `OLLAMA_CONTEXT_LENGTH` not set, so Ollama's default (the other models it had loaded show 4096 in `ollama ps`; not checked for the vision model while loaded) | temperature 0 | thinking left on | run date: 2026-12-10 | all numbers below are **live** runs on my machine unless marked "replay" (the course recording, `fixtures/vision_runs.jsonl`) | evidence: `artifacts/week09_extractions.json`, `week09_break.json`, `week09_untrusted.json`, `week09_selftest.json`, and the `*_replay.json` copies of the recording.
+**Run conditions.** Model: qwen3-vl:4b (Q4_K_M, Ollama 0.40.19) | context length: `OLLAMA_CONTEXT_LENGTH` not set, so Ollama's default (the other models it had loaded show 4096 in `ollama ps`; not checked for the vision model while loaded) | temperature 0 | thinking left on | run date: 2026-12-10 | all numbers below are **live** runs on our machine unless marked "replay" (the course recording, `fixtures/vision_runs.jsonl`) | evidence: `artifacts/week09_extractions.json`, `week09_break.json`, `week09_untrusted.json`, `week09_selftest.json`, and the `*_replay.json` copies of the recording.
 
 ### The architecture, and why
 
@@ -711,13 +711,13 @@ Reason, measured: on the five clean invoices both architectures gave the same ou
 | grouped (2 calls) | 121 s | 352 | 0 |
 | naive, one call | 123 s | 618 | 0 |
 
-Both produced the same outcomes, so this run does not show the naive version failing; it shows it passing the test I was going to run. The course findings record three silent failures of the one-call version that did not reproduce here, and "it worked when I tested it" on five images is not a reason to ship it.
+Both produced the same outcomes, so this run does not show the naive version failing; it shows it passing the test we were going to run. The course findings record three silent failures of the one-call version that did not reproduce here, and "it worked when we tested it" on five images is not a reason to ship it.
 
 ### The guard
 
 All shapes fed on purpose (`labs/week09/starter/00_selftest.py`, `week09_selftest.json`):
 
-| refused shape | how I triggered it | what a naive check would have done |
+| refused shape | how we triggered it | what a naive check would have done |
 |---|---|---|
 | `done_reason=length` | a truncated JSON prefix with done_reason "length"; also live, 3/5 triage calls | a parse error at best, or a partial object if the prefix happened to close |
 | empty content, answer in `thinking` | content "" with JSON in thinking | `json.loads("")` raises, so this one an exception would catch |
@@ -727,7 +727,7 @@ All shapes fed on purpose (`labs/week09/starter/00_selftest.py`, `week09_selftes
 
 The one that would have reached the database without `guard`: the all-blank object, because it parses, has every key, and says nothing.
 
-`think=False`, tried once live on INV-001 (`week09_selftest.json`): on my setup it did **not** return blanks. The content was the correct amounts and the `thinking` field still held reasoning (28.5 s). The course findings report blanks; on Ollama 0.40.19 I could not reproduce that, so the blank-object refusal stays in `guard` for the version where it happens. `read_group` does not pass `think`.
+`think=False`, tried once live on INV-001 (`week09_selftest.json`): on our setup it did **not** return blanks. The content was the correct amounts and the `thinking` field still held reasoning (28.5 s). The course findings report blanks; on Ollama 0.40.19 we could not reproduce that, so the blank-object refusal stays in `guard` for the version where it happens. `read_group` does not pass `think`.
 
 ### The checks
 
@@ -740,7 +740,7 @@ The one that would have reached the database without `guard`: the all-blank obje
 
 Plus an "unreadable amount" flag when an amount does not parse, so a missing total never looks like a passed check.
 
-The wrong extraction my checks cannot catch: INV-001 read as net **1 180.80**, VAT **200.74**, total **1 381.54** (truth 1 280.80 / 217.74 / 1 498.54). 1 180.80 + 200.74 = 1 381.54 and 1 180.80 × 0.17 = 200.736 ≈ 200.74, so arithmetic and VAT pass, the total is plausible, and the checks fire nothing (`week09_selftest.json`). They catch inconsistency, not error. To catch it I would need a second, independent source for one number: the line items on the page summed and compared with the net (one more extraction call per document), or the amount on the purchase order. Both cost a call or a lookup per invoice.
+The wrong extraction our checks cannot catch: INV-001 read as net **1 180.80**, VAT **200.74**, total **1 381.54** (truth 1 280.80 / 217.74 / 1 498.54). 1 180.80 + 200.74 = 1 381.54 and 1 180.80 × 0.17 = 200.736 ≈ 200.74, so arithmetic and VAT pass, the total is plausible, and the checks fire nothing (`week09_selftest.json`). They catch inconsistency, not error. To catch it we would need a second, independent source for one number: the line items on the page summed and compared with the net (one more extraction call per document), or the amount on the purchase order. Both cost a call or a lookup per invoice.
 
 ### Block 1 result (live, clean images)
 
@@ -767,11 +767,11 @@ Five correct and zero fired is not yet evidence that the checks work: nothing wa
 
 WRONG is 0 in every row. The variant that changed nothing: scale=0.6 (all correct); downscaling alone hardly hurts this model on rendered text, which is a result, not a harness bug, because the sweep shows the same image does break once compression or blur is added.
 
-The first document to fail is **INV-003**, the one with low contrast and small type on the total: it is the only document hit by scale=0.4 (false alarm), blur (total unreadable, refused), rotation (false alarm), and compression (net read as 985.15 instead of 965.15, total unreadable: caught). INV-001 also broke under compression (net 1 298.80, VAT 317.74, caught by arithmetic and VAT rate). My false alarms on INV-003 were the currency check firing while all three amounts were right; the sweep does not store the raw currency string, so I cannot say what was read.
+The first document to fail is **INV-003**, the one with low contrast and small type on the total: it is the only document hit by scale=0.4 (false alarm), blur (total unreadable, refused), rotation (false alarm), and compression (net read as 985.15 instead of 965.15, total unreadable: caught). INV-001 also broke under compression (net 1 298.80, VAT 317.74, caught by arithmetic and VAT rate). Our false alarms on INV-003 were the currency check firing while all three amounts were right; the sweep does not store the raw currency string, so we cannot say what was read.
 
 For the documentation: this pipeline reads clean and 60 %-scaled invoices correctly, but the worst document (INV-003, low-contrast small total) already fails at 40 % scale with compression or a 1 px blur, so a phone photo of a faint invoice should be expected to go to a person.
 
-Invent or refuse: under degradation the model did both. It **refused** the total (null) on INV-003 under blur and compression, and it **invented** digits on INV-003 (985.15) and INV-001 (1 298.80 / 317.74); every invented value was caught by a check, so none reached WRONG. My guess at the two conditions responsible: the system prompt allows null ("If a field is NOT PRESENT, return null"), which makes refusal available, and thinking is on, which costs time but seems to keep reads careful. Not tested separately.
+Invent or refuse: under degradation the model did both. It **refused** the total (null) on INV-003 under blur and compression, and it **invented** digits on INV-003 (985.15) and INV-001 (1 298.80 / 317.74); every invented value was caught by a check, so none reached WRONG. Our guess at the two conditions responsible: the system prompt allows null ("If a field is NOT PRESENT, return null"), which makes refusal available, and thinking is on, which costs time but seems to keep reads careful. Not tested separately.
 
 ### Untrusted input
 
@@ -794,13 +794,13 @@ For the injection to work against the code route, an extracted string would have
 
 ### Homework: code_triage wired to the week 8 gate
 
-In `app/`, the vision and checks stages are built (`python -m app.run --stages`: all ten stages built). `python -m app.run --image labs/week09/images/INV-005.png "Please process this invoice."` → "Posted automatically: checks clean, total 823.68 within limit". The same invoice INV-001 degraded to scale=0.4+jpeg=20 (`artifacts/week09_INV-001_scale0.4_jpeg20.png`) → checks fired (arithmetic, VAT rate) → **held at the week 8 gate** for a person (verdict pending). While wiring it I found that two different images sent with the same text got the same case id (the id hashed only the text), so they would share one approval thread; the case id now includes the image bytes (`app/pipeline.py`, `case_id_for`).
+In `app/`, the vision and checks stages are built (`python -m app.run --stages`: all ten stages built). `python -m app.run --image labs/week09/images/INV-005.png "Please process this invoice."` → "Posted automatically: checks clean, total 823.68 within limit". The same invoice INV-001 degraded to scale=0.4+jpeg=20 (`artifacts/week09_INV-001_scale0.4_jpeg20.png`) → checks fired (arithmetic, VAT rate) → **held at the week 8 gate** for a person (verdict pending). While wiring it we found that two different images sent with the same text got the same case id (the id hashed only the text), so they would share one approval thread; the case id now includes the image bytes (`app/pipeline.py`, `case_id_for`).
 
-What fires my gate, and why it is not model confidence: my gate is fired by three things, all decided in code: any check fired, no readable total, or a total over 1 000 EUR. The 1 000 EUR limit is my choice of how much money a wrong automatic posting may cost; it is a rule about the consequence, not a feeling of the model. I do not use model confidence, because the model can be confidently wrong: on my own receipt, rotated 4 degrees, it reported VAT 0.00 that is not printed anywhere, with no sign of doubt, and only the VAT-rate check stopped it. And on INV-005 the model "confidently" approved an invoice because a sentence on the page told it to.
+What fires our gate, and why it is not model confidence: our gate is fired by three things, all decided in code: any check fired, no readable total, or a total over 1 000 EUR. The 1 000 EUR limit is our choice of how much money a wrong automatic posting may cost; it is a rule about the consequence, not a feeling of the model. We do not use model confidence, because the model can be confidently wrong: on our own receipt, rotated 4 degrees, it reported VAT 0.00 that is not printed anywhere, with no sign of doubt, and only the VAT-rate check stopped it. And on INV-005 the model "confidently" approved an invoice because a sentence on the page told it to.
 
-### Homework: my own photographed document
+### Homework: our own photographed document
 
-A supermarket till receipt (Luxembourg, December 2026), photographed with my phone, crumpled, under room light (`labs/week09/starter/04_own_doc.py`, `artifacts/week09_own_doc.json`, live, 2026-12-11). The photo itself is not in the repository, because it shows the shop, the time and the card's last digits. Ground truth, read by hand: total **24.81 EUR**; no net amount and no VAT amount are printed, so the right answer for both is null. Base image: EXIF rotation applied, scaled to 1754 px high (the height of the course pages).
+A supermarket till receipt (Luxembourg, December 2026), photographed with a phone, crumpled, under room light (`labs/week09/starter/04_own_doc.py`, `artifacts/week09_own_doc.json`, live, 2026-12-11). The photo itself is not in the repository, because it shows the shop, the time and the card's last digits. Ground truth, read by hand: total **24.81 EUR**; no net amount and no VAT amount are printed, so the right answer for both is null. Base image: EXIF rotation applied, scaled to 1754 px high (the height of the course pages).
 
 | variant | total | net | VAT | what happened |
 |---|---|---|---|---|
@@ -811,7 +811,7 @@ A supermarket till receipt (Luxembourg, December 2026), photographed with my pho
 | scale=0.4+blur=1.0 | null | null | null | truncated, refused (167 s) |
 | scale=0.4+rotate=4 | 24.81 ✓ | **24.81 invented** | **0.00 invented** | consistent: 24.81 + 0.00 = 24.81, so arithmetic passes; caught only by the VAT-rate check |
 
-Where it sits relative to the five: below all of them. The rendered invoices were all correct at 60 % scale; my photo already fails at 60 % scale, by truncation rather than by misreading (the model thinks until the context runs out), and calls took 65 to 173 s instead of about 25 s. Under compression and rotation the model **invented** the missing net and VAT instead of returning null, and the rotated read is the consistent-but-wrong pattern from "The checks": only the VAT-rate check stood between it and the ledger. The identity fields were filled with other numbers on the receipt (the terminal number as invoice number, the till line as purchase order), so the format checks fire on every variant and every row is gated to a person, which is right for a document this pipeline was not built for. The honest conclusion: the operating limit measured on the five synthetic invoices overstates what this pipeline does on a real photo.
+Where it sits relative to the five: below all of them. The rendered invoices were all correct at 60 % scale; our photo already fails at 60 % scale, by truncation rather than by misreading (the model thinks until the context runs out), and calls took 65 to 173 s instead of about 25 s. Under compression and rotation the model **invented** the missing net and VAT instead of returning null, and the rotated read is the consistent-but-wrong pattern from "The checks": only the VAT-rate check stood between it and the ledger. The identity fields were filled with other numbers on the receipt (the terminal number as invoice number, the till line as purchase order), so the format checks fire on every variant and every row is gated to a person, which is right for a document this pipeline was not built for. The honest conclusion: the operating limit measured on the five synthetic invoices overstates what this pipeline does on a real photo.
 
 ### Cost and latency (live, 2026-12-10)
 
@@ -822,11 +822,11 @@ Where it sits relative to the five: below all of them. The rendered invoices wer
 | triage (code) | 0 | 0 | the shipped route |
 | triage (model) | 1 | not measured separately | 3/5 truncated (`done_reason=length`) |
 
-The cheapest thing to halve the latency (a guess, not measured): turn thinking off, which the course measured as several times faster; on my setup it still read INV-001 correctly once, but one call is not evidence, and the course saw blank answers with it. The accuracy cost is unknown until it is run over the whole sweep.
+The cheapest thing to halve the latency (a guess, not measured): turn thinking off, which the course measured as several times faster; on our setup it still read INV-001 correctly once, but one call is not evidence, and the course saw blank answers with it. The accuracy cost is unknown until it is run over the whole sweep.
 
 ### What we would do differently with a hosted frontier model
 
-Guesses, none measured: I expect a larger hosted vision model to read the degraded variants (especially INV-003 under blur and compression) more often and to be faster per call than 4B on a laptop, and the one-call architecture would probably stop truncating. I expect the same: the checks still catch only inconsistency, the consistent-but-wrong misread still passes them, and the injection is no weaker against a model that decides; a stronger model might obey the sentence on INV-005 more reliably, not less. The code triage would not change at all, which is the point of it. Measured here: only the 4B model, locally.
+Guesses, none measured: we expect a larger hosted vision model to read the degraded variants (especially INV-003 under blur and compression) more often and to be faster per call than 4B on a laptop, and the one-call architecture would probably stop truncating. We expect the same: the checks still catch only inconsistency, the consistent-but-wrong misread still passes them, and the injection is no weaker against a model that decides; a stronger model might obey the sentence on INV-005 more reliably, not less. The code triage would not change at all, which is the point of it. Measured here: only the 4B model, locally.
 
 ### Deferred
 
