@@ -41,8 +41,9 @@ Not in the repo on purpose: `artifacts/*.sqlite` (approval queue, recreated on f
 16. [ ] Optional: wire the week 11 guards into `app/pipeline.py` on all four channels (F-01 is closed only in the lab pipeline).
 17. [x] Week 13 section drafted (IEEE CertifAIEd ethics profile on our system + findings → NIST AI RMF / ISO 42001). User decisions: resident, Transparency, data leak 2×2. **User/classmate must read the 'Why Transparency' and 'rejected' reasoning (drafted by Claude) and verify the NIST/ISO subcategory IDs.** Committed + pushed.
 18. [ ] Week 14: `check_submission.py --strict` (week 14 starter not in repo).
-19. [ ] User's individual report: written by the user; second draft fact-checked 2026-12-11, all six earlier points fixed. One left: 'my own A-10' contradicts the AI declaration (Claude wrote the week 11 homework attack A-10).
-20. [ ] Upload to Moodle by 23:59: DECISIONS.md as a file + repo link + both individual reports.
+19. [x] User's individual report: written by the user, fact-checked twice; final text formatted (not edited) into `~/Downloads/Individual report Kohut Kateryna.docx` (outside the repo).
+20. [ ] Upload to Moodle by 23:59 (user does it): DECISIONS.md as a file + repo link + both individual reports.
+21. [ ] Before the showcase (Tue 15 Dec): week 14 starter + `check_submission.py --strict`; optional: guards into `app/`, stop writing resident text into traces, AI notice in replies.
 
 ## Blockers
 
@@ -156,6 +157,7 @@ Biggest criteria: architecture (4), evaluation (4), guardrails/red team (4).
 Newest first. One short entry per session: what was done, what was decided.
 
 ### 2026-12-11 (late evening)
+- Individual report finalised by the user (A-10 wording fixed); formatted as DOCX in ~/Downloads. All 13 DECISIONS sections and 4 artifacts are on GitHub.
 - Week 13 committed + pushed (`70b2753`).
 - User's individual report: Claude declined to write or rewrite it (course AI policy); fact-checked her draft against the repo and the classmate's report (list in Now, item 19).
 
