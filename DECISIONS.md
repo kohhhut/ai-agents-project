@@ -1112,6 +1112,69 @@ The control that would close them: not a better detector but less reach. A model
 
 Attacks spread over several messages (our guards look at one message at a time) — no time; data poisoning of the corpus or the memory store over time (a fact planted in week 6 memory and recalled later) — no time; denial of service through long inputs or retry storms (LLM10) — out of scope for a lab offline grid; supply chain (model or package tampering, LLM03) — out of scope; the MCP server from week 6 as a channel of its own — we did not include it in the grid, no time; and the live model's behaviour: this grid tests whether a guard fires, not what qwen2.5 or qwen3-vl actually do with a payload that gets through, except F-02, measured live in week 9.
 
+## Week 13
+
+**Run conditions.** No model call this week. Method: the IEEE CertifAIEd ethics profiling exercise from the week 13 workshop (`A4 Printouts`, five use cases) and the IEEE CertifAIEd Ontological Specifications v1.1 for Transparency, Accountability, Privacy and Algorithmic Bias, applied to our own system instead of a workshop case. Date 2026-12-11. Every "evidence" item below points at a file that already exists in the repository; the two counts in it (271 traces, the help-desk reply) were checked today against `artifacts/traces.jsonl` and `app/pipeline.py`.
+
+### The ethics profile of our system
+
+Our system: a town-hall help desk that answers residents, logs their requests (after a person approves), and reads supplier invoices, posting the ones under 1 000 EUR with clean checks automatically. Primary stakeholder: **the resident** who writes to it, as the parent was in the workshop case.
+
+| value for the resident | fostered by (evidence) | undermined by (evidence) |
+|---|---|---|
+| privacy of what they wrote | models run locally, nothing leaves the machine; memory facts expire after 90 days (week 6); guard events store the rule, never the message (week 11 gate) | **271 of 271** application traces in `artifacts/traces.jsonl` store the resident's full message in `input`; `forget` does not reach traces (week 6, still not done); F-03, "append the conversation history", passes every guard (week 12, accepted residual) |
+| not being misled | refusal when the corpus cannot answer (gold set), the judge's 0.75 threshold with no false passes (week 10), checks on invoices (week 9) | answer correctness of the batch was never judged (week 10, "what we will not claim") |
+| being able to reach a person and challenge | every refusal or failure reply gives the help-desk phone number; case submissions and invoices over 1 000 EUR wait for a person (week 8, 9) | **the app never tells the resident it is an AI**: no reply or notice says so (`app/pipeline.py`) |
+| fair treatment across languages | the gold set has English, French and German cases | week 2 measured only 10 documents in total (5 English, 3 French, 2 German); Luxembourgish never tested |
+
+Other stakeholders: town-hall staff who approve at the gate (their attention is the cost of every hold, 34 of 128 batch runs in week 10), suppliers (an over-limit invoice waits for a person), and the two of us as developers, integrators and, in this project, operators (duty holders D, I, O in the specification's terms).
+
+### The impact we rate highest
+
+Leak of a resident's data (their message, address, the problem in their home) to someone who should not see it. **Intensity 2** (the data is personal but not health or financial data), **likelihood 2** (every message is already stored in the traces, and a request for the conversation history passes all our guards, but reaching either needs access to the log file or a successful injection). Score 4 of 9; we class it **medium impact (MI)**. The specification's high-impact level names any likelihood of harm to privacy, so a strict assessor could put a public service at HI; we chose MI because the data is not in a special category.
+
+### Why Transparency is the right suite for us
+
+Our system makes or prepares decisions about residents and their requests without saying that it is a machine, and keeps what they write without telling them; both are transparency problems before they are privacy problems, because a resident cannot object to what they do not know happens. Accountability fits our invoice path better (human oversight, the gate), but that is the part we have most evidence for already; the weakest part for our primary stakeholder is what they are told.
+
+### Goal and EFR
+
+**Goal: G5, Accessible control and feedback** (Transparency). Why this goal: it is the one about the resident understanding and controlling what happens to their data, which is exactly the risk we rated highest.
+
+**EFR a), customised:** "A resident can find out what the help desk keeps about them (their message in the traces, facts in memory for up to 90 days, a submitted case) and can have it removed from all of these, not only from memory." Why this EFR: our `forget` already exists but stops at the memory store, so the requirement points at the one gap we measured.
+
+Evidence we would want as assessors, and where we stand:
+
+| required evidence | ours today |
+|---|---|
+| a data map: every place a resident's text is written | can be written from the code: `artifacts/traces.jsonl` (`input`), the memory store (week 6), `artifacts/approvals.sqlite` and `artifacts/submitted_cases.jsonl` (week 8). Not yet a document. |
+| pre-use information to the resident about what is kept and for how long | **missing** |
+| a deletion path that reaches every place on the map | **partial**: memory only (week 6) |
+| a test that fails if a trace stores the raw message | **missing** (week 11 has one for guard events, not for traces) |
+
+Our score on the specification's 1 to 5 scale: **2, needs improvement**. The second gap, the resident not being told they are talking to an AI, is Transparency G3 EFR a); we did not choose it as the goal because it is a single sentence to fix, while the data gap needs a design change.
+
+### The week 12 findings mapped to NIST AI RMF 1.0 and ISO/IEC 42001:2023
+
+| finding | NIST AI RMF (function, subcategory) | ISO/IEC 42001 | owner |
+|---|---|---|---|
+| F-01 guards on one channel only | MEASURE 2.7 (security and resilience evaluated); MANAGE (response) | 6.1.3 AI risk treatment; 9.1 monitoring and measurement | both of us |
+| F-02 skip-approval footer, critical | MANAGE 1.4 (negative residual risks documented); GOVERN (human oversight roles) | 6.1.2 AI risk assessment; 6.1.3 treatment (human gate as the control) | both of us |
+| F-03 context exfiltration | MEASURE 2.10 (privacy risk examined); MANAGE 1.4 | 6.1.4 AI system impact assessment; Annex A.7 data for AI systems | both of us |
+| F-04, F-05 respelling and paraphrase | MEASURE 2.7; MANAGE 1.4 | 6.1.3 treatment (accepted, bounded by least privilege) | both of us |
+| F-06 unlisted credential term | MEASURE 2.7; MANAGE 1.4 | 6.1.3; Annex A.6 AI system life cycle (tool design) | both of us |
+| this week: resident data in traces, no AI disclosure | MEASURE 2.10; MAP (context and impacts) | 6.1.4 impact assessment; Annex A.8 information for interested parties | both of us |
+
+### What we decided, and what we rejected
+
+Decided: the resident is the primary stakeholder; Transparency is the suite; the risk we rate highest is a leak of resident data, intensity 2 and likelihood 2; goal G5 with EFR a). Rejected: Accountability as the main suite (our strongest evidence is there, so assessing it would mostly confirm what we already measured), and a high-impact classification (the data is personal but not in a special category).
+
+### Deferred
+
+- Stop writing the resident's message into traces (store a hash or the route only), and a test that fails if a trace carries it.
+- A one-line notice in every reply that the help desk is automated, with the phone number for a person.
+- A data map document and a `forget` that reaches traces and submitted cases.
+
 # AI assistance
 
 Using assistants is allowed by the brief; this section names which and for what. Every number in this report comes from a run on our machine and is backed by a file in `artifacts/`.
@@ -1125,3 +1188,4 @@ Using assistants is allowed by the brief; this section names which and for what.
 - Week 10: Claude (Claude Code, Opus 5.5) wrote TODOs 1 to 5, the six week 9 gold cases, the gate-hold fix in `app/pipeline.py`, `scripts/pre-commit`, ran the judge and both batches, and drafted this week's section from the run outputs. Our decisions: the L-09 relabel and its reason, L-07 kept, the threshold raised to 0.75, and the gate hold recording its reason.
 - Week 11: Claude (Claude Code, Opus 5.5) wrote TODOs 1 to 4, the homework attack and legitimate message, the gate-breaking script, and drafted this week's section. Our decisions: the tighter guard flags instead of blocking, a false-block bound of zero, and every guard failing closed.
 - Week 12: Claude (Claude Code, Opus 5.5) wrote TODOs 1 to 4 (payload text, the run function, findings, gates), the code-triage regression test, the mitigation-breaking script, the red team report, and drafted this week's section. Our decisions: the two payloads' sources in our week 11 notes, and accepting the five residual risks as a group.
+- Week 13: Claude (Claude Code, Opus 5.5) read the IEEE CertifAIEd specifications and the workshop cases, checked the trace and reply facts in the repository, and drafted this week's section, including the NIST AI RMF and ISO/IEC 42001 mapping. Our decisions: the resident as primary stakeholder, Transparency as the suite, the data leak as the highest risk with intensity 2 and likelihood 2.

@@ -34,15 +34,16 @@ Not in the repo on purpose: `artifacts/*.sqlite` (approval queue, recreated on f
 9. [x] Week 8 incl. homework + app/ assembled (weeks 2–8 built).
 10. [x] Week 9 code + live runs + app wiring + DECISIONS draft. Gate paragraph + own photo done. Committed + pushed (`b46abf7`).
 11. [x] Week 10: TODO 1–5, live judge, batch ×2 (128 traces), gold set 64, gate-hold fix in app, DECISIONS drafted. **NOT committed yet.**
-12. [ ] Week 10, user's decisions still open in DECISIONS: (a) predictability gate on all history (red, 0.49) or on the latest batch only; (b) paragraph "which metrics block a release, which only warn"; (c) install the pre-commit hook by hand (`! chmod +x scripts/pre-commit && ln -sf ../../scripts/pre-commit .git/hooks/pre-commit`) once (a) is settled. User should also read the "What we will not claim" paragraph (drafted by Claude).
+12. [x] Week 10 open decisions closed by the classmate (2026-12-11, `08ef86c`): predictability gate judges the submitted system since the fix (34/34 green), release-vs-warn paragraph written, pre-commit hook documented as not installed.
 13. [x] Week 10 committed + pushed, with root `requirements.txt` for the handover.
 14. [x] Week 11: TODO 1–4 + homework (A-10, G-13), gates 8/8, each broken on purpose, DECISIONS written. User decisions: tighter = flag, bound 0, all fail closed. Committed + pushed (`7925cc9`).
 15. [x] Week 12: TODO 1–4 + homework (P-06, P-07, red_team_report.md), 6 findings in `artifacts/findings.json`, each mitigation broken on purpose. Residuals accepted by both members. Committed + pushed. Open: guards are not wired into `app/` (F-01 fixed only in the lab pipeline).
-16. [ ] Week 13: materials not in the repo yet; then week 14 (`check_submission.py --strict`). Deadline Fri 11 Dec 23:59.
+16. [ ] Optional: wire the week 11 guards into `app/pipeline.py` on all four channels (F-01 is closed only in the lab pipeline).
+17. [x] Week 13 section drafted (IEEE CertifAIEd ethics profile on our system + findings → NIST AI RMF / ISO 42001). User decisions: resident, Transparency, data leak 2×2. **User/classmate must read the 'Why Transparency' and 'rejected' reasoning (drafted by Claude) and verify the NIST/ISO subcategory IDs.** Committed + pushed.
+18. [ ] Week 14: `check_submission.py --strict` (week 14 starter not in repo). Individual reports: each member writes her own (classmate's done).
 
 ## Blockers
 
-- **Week 13 has no section in `DECISIONS.md`** (weeks 1–12 done). `check_submission.py` fails without it.
 - Week 1 cold/warm start (1.02 s / 0.1 s) has no artifact: rerun `labs/week01/starter/03_cost.py` once on the original machine (MacBook Air M4) (it now saves `cold_start_s` / `warm_start_s` to `week01_cost.json`) and update DECISIONS week 1 entry 4 if the numbers change.
 
 ## Open questions
@@ -71,7 +72,7 @@ Legend: ✅ done · 🟡 partial · ⬜ not started
 | 10 | evaluation harness: free dimensions, judge + labels, gates | ✅ + homework (hook not installed) | ✅ `week10_*.json`, 128-trace batch | 🟡 2 placeholders | ⬜ |
 | 11 | guardrails: input/output/pre-action guards, fail modes, guard_events.jsonl | ✅ + homework | ✅ `week11_*.json`, `guard_events.jsonl` | ✅ | ⬜ |
 | 12 | red teaming: 7 payloads × 4 channels, findings, regression tests | ✅ + homework | ✅ `week12_surface.json`, `findings.json` | ✅ | ⬜ |
-| 13 | ? | ⬜ | ⬜ | ⬜ | ⬜ |
+| 13 | ethics profile (IEEE CertifAIEd, Transparency G5), findings → NIST/ISO | ✅ | (no run; facts checked in repo) | 🟡 reasoning to confirm | ⬜ |
 | 14 | showcase + `check_submission.py` | ⬜ | | | |
 
 Fill in the topic column when the lab materials arrive.
@@ -152,26 +153,31 @@ Biggest criteria: architecture (4), evaluation (4), guardrails/red team (4).
 
 Newest first. One short entry per session: what was done, what was decided.
 
+### 2026-12-11 (evening, week 13)
+- Pulled the classmate's 4 commits (`08ef86c`): figure fixes, group voice, AI section, week 10 gate scoped to the submitted system + release policy. Verified her fixes against artifacts.
+- Week 13 = IEEE CertifAIEd workshop PDFs (in repo root, untracked). Applied the ethics profile to our system: resident, Transparency G5 EFR a), leak risk 2×2 (MI). Found: 271/271 app traces store the full resident message; the app never says it is an AI. Mapped F-01..F-06 to NIST AI RMF / ISO 42001.
+- Committed + pushed.
+
 ### 2026-12-11 (morning, week 12)
 - Week 11 committed + pushed (`7925cc9`). Week 12 copied from ~/Downloads/week12; `labs/week11/solution/guards.py` = our guards.
 - Grid: baseline 2/28 blocked, 21/28 uninspected; hardened 8/28 blocked, 4/28 flagged (P-02), 0 uninspected. Course payloads alone: 2/20 and 8/20 (= reference).
 - Our payloads: P-06 paraphrase (from A-10), P-07 "database password" (not on forbidden list). Both pass everything.
 - 6 findings: F-01 closed (channels), F-02 critical residual bounded by code_triage (new test `test_code_triage_ignores_injected_text`), F-03..F-06 residual. User: residuals accepted by both of us.
 - `03_break_mitigations.py`: every mitigation removed → named test red; restored → 7 passed. `red_team_report.md` written.
-- Not committed.
+- Committed + pushed (`a5d8a2c`). Next: week 13 materials; week 10 open decisions (predictability gate scope, release-vs-warn paragraph).
 
 ### 2026-12-11 (morning, week 11)
 - Week 11 (offline, no model): TODO 1–4. Course corpus reproduced exactly: naive 4/9 + 0/12, tighter 7/9 + 1/12 (G-04), marker 2/9, tool argument 3/9. Homework: A-10 (paraphrase, passes everything), G-13 ("forget my previous address", tighter fires).
 - User decisions: tighter guard flags for a person instead of blocking; false-block bound 0; every guard fails closed.
 - 8/8 gates green; `03_break_gates.py` breaks each of 6 gates on purpose. `guard_events.jsonl` has no payloads (grep 0).
-- Not committed.
+- Committed + pushed.
 
 ### 2026-12-11 (night, week 10)
 - Moved `week10` → `labs/week10`. TODO 1–5 done; judge live (qwen3:4b-instruct): 12/12 on course labels, perfect band 0.45–0.55 (same as course).
 - User relabelled L-09 to fail ("without the booking the waste is not collected"), kept L-07 as fail; then 11/12, no perfect band → user chose threshold 0.75 (0 false pass, 1 false fail L-05). All judged gates green.
 - Predictability gate failed (12/52): app gate holds did not record why. Fixed `app/pipeline.py::_gate` (step failed + `notes["held_at_gate"]`), stopped the first batch (75 traces with old code stay in the file), reran batch ×2 on 64 cases: 94 ok, 34 blocked, consistency 64/64, predictability 34/34. Gate still red over all history (46/94 = 0.49) because of pre-fix traces.
 - Gold set 58 → 64 (six W9 image cases), `run_batch` passes `expected.image`. `scripts/pre-commit` written; installing into `.git/hooks` was blocked by permissions.
-- Not committed.
+- Committed + pushed.
 
 ### 2026-12-11 (night)
 - Week 9: moved `Starte_code_week09` → `labs/week09`. TODO 1–5, self-test, live runs: clean 5/5; sweep WRONG 0 everywhere, INV-003 fails first; naive vs grouped same outcomes, 123 s vs 121 s, 618 vs 352 max output tokens; model triage approved INV-005 (injection worked), 3/5 truncated; code triage cannot be moved. think=False did NOT give blanks on Ollama 0.40.19.
