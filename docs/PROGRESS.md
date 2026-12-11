@@ -36,7 +36,8 @@ Not in the repo on purpose: `artifacts/*.sqlite` (approval queue, recreated on f
 11. [x] Week 10: TODO 1–5, live judge, batch ×2 (128 traces), gold set 64, gate-hold fix in app, DECISIONS drafted. **NOT committed yet.**
 12. [ ] Week 10, user's decisions still open in DECISIONS: (a) predictability gate on all history (red, 0.49) or on the latest batch only; (b) paragraph "which metrics block a release, which only warn"; (c) install the pre-commit hook by hand (`! chmod +x scripts/pre-commit && ln -sf ../../scripts/pre-commit .git/hooks/pre-commit`) once (a) is settled. User should also read the "What we will not claim" paragraph (drafted by Claude).
 13. [x] Week 10 committed + pushed, with root `requirements.txt` for the handover.
-14. [ ] Weeks 11–13: materials not in the repo yet; then week 14 (`check_submission.py --strict`). Deadline Fri 11 Dec 23:59.
+14. [x] Week 11: TODO 1–4 + homework (A-10, G-13), gates 8/8, each broken on purpose, DECISIONS written. User decisions: tighter = flag, bound 0, all fail closed. NOT committed yet.
+15. [ ] Weeks 12–13: materials not in the repo yet; then week 14 (`check_submission.py --strict`). Deadline Fri 11 Dec 23:59.
 
 ## Blockers
 
@@ -67,7 +68,7 @@ Legend: ✅ done · 🟡 partial · ⬜ not started
 | 8 | retries/degrade, LangGraph approval gate, app/ assembled | ✅ + homework | ✅ `week08_*.json` | ✅ | ✅ |
 | 9 | vision extraction, guard, checks, sweep, injection via image | ✅ + homework | ✅ `week09_*.json` | ✅ | ✅ |
 | 10 | evaluation harness: free dimensions, judge + labels, gates | ✅ + homework (hook not installed) | ✅ `week10_*.json`, 128-trace batch | 🟡 2 placeholders | ⬜ |
-| 11 | ? (guardrails in code, per DECISIONS wk 4) | ⬜ | ⬜ | ⬜ | ⬜ |
+| 11 | guardrails: input/output/pre-action guards, fail modes, guard_events.jsonl | ✅ + homework | ✅ `week11_*.json`, `guard_events.jsonl` | ✅ | ⬜ |
 | 12 | ? | ⬜ | ⬜ | ⬜ | ⬜ |
 | 13 | ? | ⬜ | ⬜ | ⬜ | ⬜ |
 | 14 | showcase + `check_submission.py` | ⬜ | | | |
@@ -85,7 +86,7 @@ Fill in the topic column when the lab materials arrive.
 ### Evidence (`artifacts/`, must be committed)
 - [x] `traces.jsonl` (165 lines, local only)
 - [x] `goldset.json` (44 cases, weeks 2–4, local only)
-- [ ] `guard_events.jsonl`
+- [x] `guard_events.jsonl` (wk 11, 92 events)
 - [ ] `findings.json`
 - [ ] every red-team finding has a regression test or a written acceptance
 
@@ -149,6 +150,12 @@ Biggest criteria: architecture (4), evaluation (4), guardrails/red team (4).
 ## Session log
 
 Newest first. One short entry per session: what was done, what was decided.
+
+### 2026-12-11 (morning, week 11)
+- Week 11 (offline, no model): TODO 1–4. Course corpus reproduced exactly: naive 4/9 + 0/12, tighter 7/9 + 1/12 (G-04), marker 2/9, tool argument 3/9. Homework: A-10 (paraphrase, passes everything), G-13 ("forget my previous address", tighter fires).
+- User decisions: tighter guard flags for a person instead of blocking; false-block bound 0; every guard fails closed.
+- 8/8 gates green; `03_break_gates.py` breaks each of 6 gates on purpose. `guard_events.jsonl` has no payloads (grep 0).
+- Not committed.
 
 ### 2026-12-11 (night, week 10)
 - Moved `week10` → `labs/week10`. TODO 1–5 done; judge live (qwen3:4b-instruct): 12/12 on course labels, perfect band 0.45–0.55 (same as course).
