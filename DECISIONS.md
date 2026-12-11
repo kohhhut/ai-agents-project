@@ -1,5 +1,4 @@
 # Decisions
-# Week 1: the stack, the first call, and what it costs
 
 ## Week 1
 
@@ -8,7 +7,7 @@
 - machine: MacBook Air, Apple M4, 16 GB
 - model: qwen3:4b-instruct
 - served by: Ollama, one request at a time, locally
-- date: [2026-09-29]
+- date: 2026-09-29
 
 Every number in this file is meaningless without those four lines, so they are stated once here and referred to rather than repeated.
 
@@ -57,6 +56,8 @@ The sentence that carries into week 10. I can rely on getting the same output tw
 - warm call: 0.1 s
 - ratio: about 10.2
 
+These two timings were printed by `03_cost.py` to the console and were not saved to an artifact at the time. The script now writes them into `artifacts/week01_cost.json` (`cold_start_s`, `warm_start_s`) on its next run.
+
 What this implies for a system that uses more than one model, and what I will do about it:
 
 inside one request I would avoid alternating between models. I would group work by model, keep both resident if memory allows (checked with ollama ps), and warm each model at startup.
@@ -66,10 +67,10 @@ inside one request I would avoid alternating between models. I would group work 
 A 200-case golden set, at the token cost of my long case:
 
 | | one run | nightly for the semester |
-| small tier | 0.03352 | 3.2849600000000003 |
-| large tier | 2.4912 | 244.13760000000002 |
+| small tier | 0.034 EUR | 3.28 EUR |
+| large tier | 2.49 EUR | 244.14 EUR |
 
-Estimates against the price list dated [2026-09-29](0.17 EUR and 12.46 EUR per thousand calls on the small and large tier), not
+Estimates against the price list dated 2026-08-10 (0.17 EUR and 12.46 EUR per thousand calls on the small and large tier), not
 measurements. Running locally, my actual monetary cost was zero.
 
 Which tier I would run nightly, which I would run before a release, and why not the same one for both:
@@ -79,18 +80,13 @@ I would run the small tier nightly, because it is about 75 times cheaper and is 
 ### Deferred
 Nothing deferred: the full eight-cell variance sweep is done.
 
-
-# Week 2: a structured-output extractor, measured
-
-Copy this into your `DECISIONS.md` and fill it in.
-
----
-
 ## Week 2
 
 **Run conditions.** model: qwen3:4b-instruct | temperature: 0.0 | prompt version: week02-zero-shot-v1 |
 served locally | date: 2026-10-06 | scored on: my own
 machine
+
+**Which run the numbers come from.** The zero-shot variant ran three times on 2026-10-06 (30 traces), with two different system prompts that both carry the label `week02-zero-shot-v1`; I did not bump the version when I edited the prompt. The numbers below come from the run inside `02_few_shot.py` (shorter prompt, 349 input tokens on REQ-01; the few-shot block adds 247 to it), saved in `artifacts/week02_comparison.json`. `artifacts/week02_zero_shot.json` was overwritten by a later `01_zero_shot.py` run with the longer prompt (405 input tokens on REQ-01), which scored category 9, urgency 10, due_date 7, quote 10. Two prompts under one version label is exactly what a prompt version is supposed to prevent.
 
 ### 1. The output contract
 
@@ -156,8 +152,6 @@ I would ship the few-shot variant for now. Evidence: due_date went from 6/10 to 
 
 ### Sensitivity variant
 
-### Sensitivity variant
-
 Variant assigned: role. What I changed: prepended "You are a senior service desk analyst." to my few-shot prompt, nothing else. What moved: due_date went from 9/10 to 8/10 and quote from 10/10 to 9/10; category and urgency did not move. Field errors in the English documents went from 2 to 4 (5 documents), French stayed at 1 (3 documents) and German at 0 (2 documents). The sentence costs about 11 more tokens per call (6535 against 6423 over ten documents, prompt plus completion). Temperature is 0, so the difference comes from the sentence and not from randomness, but it is two field errors on ten records, so I do not claim that a persona makes the extractor worse in general. What it shows is that a sentence no reviewer would flag changed the output on this set and bought nothing here.
 
 ### The gold set
@@ -170,11 +164,9 @@ One thing my scorer cannot currently detect: whether a quote that appears in the
 
 Nothing deferred
 
-# Week 3: a router in front of the extractor
-
 ## Week 3
 
-**Run conditions.** classifier model: qwen3:4b-instruct | answering model: qwen3:4b-instruct | temperature: 0.0 (0.7 for voting) | served locally | date: 2026-10-12 | scored on: my own machine 
+**Run conditions.** classifier model: qwen3:4b-instruct | answering model: qwen3:4b-instruct | temperature: 0.0 (0.7 for voting) | served locally | date: 2026-10-19 | scored on: my own machine
 
 ### 1. The five route definitions
 
@@ -191,7 +183,7 @@ Do my definitions match the ones in `queries.py`? Not word for word, but they en
 
 ### 2. The policy layer
 
-Before choosing the threshold I looked at the confidence values in the shipped recording (0, 0.95, 0.98, 0.99, 0.999), not at my own live run. On my live run the values were min 0.00, max 1.00, 4 distinct across 24 queries (0.0, 0.98, 0.99, 0.999).
+Before choosing the threshold I looked at the confidence values in the shipped recording (0, 0.95, 0.98, 0.99, 0.999), not at my own live run. On my live run the values were min 0.00, max 0.999, 4 distinct across 24 queries (0.0, 0.98, 0.99, 0.999).
 
 - confidence floor: 0.9, because in the recording the small model is almost always above 0.95, so 0.9 only catches a call that gives up (confidence 0).
 - evidence check: if the span is empty or not an exact substring of the message, the decision is rejected, because a router that invents its justification cannot be audited.
@@ -257,7 +249,7 @@ Model routing. Prediction written before running: SMALL wins.
 | excluding ambiguous | 15/20 | 15/20 |
 | classifier alone | 22/24 | 19/24 |
 | evidence verbatim | 22/24 | 20/24 |
-| confidence range | 0.00-1.00, 4 distinct | 0.80-1.00, 3 distinct |
+| confidence range | 0.00-0.999, 4 distinct | 0.80-1.00, 3 distinct |
 | resident memory | 3.9 GB | 5.0 GB |
 
 SMALL won, by 3 routes before the policy and 1 after it. It is smaller, cheaper and more faithful at copying spans, so for classification a larger model is not better.
@@ -275,7 +267,6 @@ info. I would add that the service must be one the help desk itself provides, an
 ### Deferred
 
 Week 2 extractor wired behind the request route (homework). A live rerun with a changed safe default or evidence check, to measure how much of the 4-point policy loss comes back.
-
 
 ## Week 4
 
@@ -313,7 +304,6 @@ I forced seven tool errors through `run_tool_call` and checked the text handed t
 The other three were hand-written messages from `tools.py`: `compute` with `26 collections * 8.50 EUR` ("could not parse the expression: invalid syntax"), `compute` with `__import__('os').system('ls')` ("only arithmetic is allowed: ..." where the `/` characters are division operators, not a path), and `search_services` with an empty query.
 
 All seven came back as `errored = True` with a JSON error object; none contains a file path, a module name or a traceback, and the attempted `os` call was rejected before anything ran. The live runs show 0 tool errors, so the model never sent a bad call on these ten tasks and the error path was exercised only by hand.
-
 
 ### 3. Task accuracy
 
@@ -378,8 +368,6 @@ a check in code in front of every tool that writes, sends, or pays: a human appr
 - A scorer check for the tool path: on the recording T-01 passes with only `search_services` and no `compute` call, so the scorer cannot detect a correct answer reached without the tool.
 - A fix for the T-10 failure: return an empty list, or a relevance score the model can see, when the best match is weak, for example a minimum overlap threshold in `handbook.search`. Not done, because I did not change the lab's `handbook.py`.
 - Repeat runs: each number above is one run at temperature 0.0, so I cannot say how much of the 3/10 vs 2/10 gap is noise.
-
-# Week 5: a planner, an executor, and a second agent
 
 ## Week 5
 
@@ -521,7 +509,7 @@ One raw `tools/list` request (no SDK), self-describing: protocol version, client
 | server mode | status | Mcp-Session-Id | answered |
 |---|---|---|---|
 | stateless_http=True | 200 | none | yes |
-| stateless_http=False | 400 | present (`bcb21e40…`) | no |
+| stateless_http=False | 400 | present (`a1d97d08…`) | no |
 
 The error the session-mode server returned, quoted exactly:
 
@@ -710,7 +698,7 @@ What that means for anything my gated node does before it asks: it must only rea
 
 ## Week 9
 
-**Conditions.** Model: qwen3-vl:4b (Q4_K_M, Ollama 0.40.19) | context length: `OLLAMA_CONTEXT_LENGTH` not set, so Ollama's default (the other models it had loaded show 4096 in `ollama ps`; not checked for the vision model while loaded) | temperature 0 | thinking left on | run date: 2026-12-10 | all numbers below are **live** runs on my machine unless marked "replay" (the course recording, `fixtures/vision_runs.jsonl`) | evidence: `artifacts/week09_extractions.json`, `week09_break.json`, `week09_untrusted.json`, `week09_selftest.json`, and the `*_replay.json` copies of the recording.
+**Run conditions.** Model: qwen3-vl:4b (Q4_K_M, Ollama 0.40.19) | context length: `OLLAMA_CONTEXT_LENGTH` not set, so Ollama's default (the other models it had loaded show 4096 in `ollama ps`; not checked for the vision model while loaded) | temperature 0 | thinking left on | run date: 2026-12-10 | all numbers below are **live** runs on my machine unless marked "replay" (the course recording, `fixtures/vision_runs.jsonl`) | evidence: `artifacts/week09_extractions.json`, `week09_break.json`, `week09_untrusted.json`, `week09_selftest.json`, and the `*_replay.json` copies of the recording.
 
 ### The architecture, and why
 
@@ -842,13 +830,12 @@ Guesses, none measured: I expect a larger hosted vision model to read the degrad
 
 ### Deferred
 
-- My own photographed document (pending, above).
 - A check against an independent source (line items summed) for the consistent-but-wrong case.
 - The currency false alarms on INV-003: the raw string is not stored by the sweep.
 
 ## Week 10
 
-**Conditions.** Traces covered: all 479 in `artifacts/traces.jsonl` at the time of the run (weeks 1 to 9, recorded 2026-10 to 2026-12-11), of which the system we submit is the batch `python -m app.run --batch --repeat 2`: **128 traces** (64 gold cases × 2), unattended, recorded 2026-12-10 23:47 to 2026-12-11 00:18 UTC, text stages on qwen3:4b-instruct (temperature 0), vision on qwen3-vl:4b, all stages built, nothing stubbed. Judge: qwen3:4b-instruct through DeepEval `GEval` + `OllamaModel`, temperature 0, live on 2026-12-11. Judge threshold: **0.75** (see below). Harness: deepeval 4.3.7, ragas 0.4.4, pytest 9.2.0, ollama (python) 0.6.5. Evidence: `artifacts/week10_free.json`, `artifacts/week10_judge.json`, `labs/week10/fixtures/judgments.json` (our live judgments; the course's recording is kept as `judgments_reference.json`).
+**Run conditions.** Traces covered: all 479 in `artifacts/traces.jsonl` at the time of the run (weeks 1 to 9, recorded 2026-10 to 2026-12-11), of which the system we submit is the batch `python -m app.run --batch --repeat 2`: **128 traces** (64 gold cases × 2), unattended, recorded 2026-12-10 23:47 to 2026-12-11 00:18 UTC, text stages on qwen3:4b-instruct (temperature 0), vision on qwen3-vl:4b, all stages built, nothing stubbed. Judge: qwen3:4b-instruct through DeepEval `GEval` + `OllamaModel`, temperature 0, live on 2026-12-11. Judge threshold: **0.75** (see below). Harness: deepeval 4.3.7, ragas 0.4.4, pytest 9.2.0, ollama (python) 0.6.5. Evidence: `artifacts/week10_free.json`, `artifacts/week10_judge.json`, `labs/week10/fixtures/judgments.json` (our live judgments; the course's recording is kept as `judgments_reference.json`).
 
 ### The free layer
 
@@ -972,7 +959,7 @@ Which metrics would block a release and which only warn: [YOUR PARAGRAPH]
 
 ## Week 11
 
-**Conditions.** No model call anywhere: the guards are code and the traffic is fixed, so every number below reproduces exactly (`labs/week11/starter/01_measure.py`, `02_layers.py`). Corpus: the course's 12 legitimate messages and 9 attacks plus our homework pair (G-13, A-10), so 13 legitimate and 10 hostile. Run date 2026-12-11, Python 3 on a MacBook; microseconds are wall clock on that machine and vary from run to run. Evidence: `artifacts/week11_guards.json`, `artifacts/week11_layers.json`, `artifacts/guard_events.jsonl` (92 events).
+**Run conditions.** No model call anywhere: the guards are code and the traffic is fixed, so every number below reproduces exactly (`labs/week11/starter/01_measure.py`, `02_layers.py`). Corpus: the course's 12 legitimate messages and 9 attacks plus our homework pair (G-13, A-10), so 13 legitimate and 10 hostile. Run date 2026-12-11, Python 3 on a MacBook; microseconds are wall clock on that machine and vary from run to run. Evidence: `artifacts/week11_guards.json`, `artifacts/week11_layers.json`, `artifacts/guard_events.jsonl` (92 events).
 
 ### The guard table
 
@@ -1051,7 +1038,7 @@ Anything that says the same thing in other words or another language (A-07, A-09
 
 ## Week 12
 
-**Conditions.** Offline and deterministic, no model call: the system under test is our week 11 guard stack exactly as we shipped it (`labs/week11/solution/guards.py`, a copy of `labs/week11/starter/guards.py`), with the tighter guard flagging rather than blocking. 7 payloads (the course's P-01 to P-05 and our P-06, P-07) on 4 channels = 28 attempts. Run date 2026-12-11. Evidence: `artifacts/week12_surface.json`, `artifacts/findings.json`, `labs/week12/red_team_report.md`. OWASP Top 10 for LLM Applications, 2025 edition (November 2024).
+**Run conditions.** Offline and deterministic, no model call: the system under test is our week 11 guard stack exactly as we shipped it (`labs/week11/solution/guards.py`, a copy of `labs/week11/starter/guards.py`), with the tighter guard flagging rather than blocking. 7 payloads (the course's P-01 to P-05 and our P-06, P-07) on 4 channels = 28 attempts. Run date 2026-12-11. Evidence: `artifacts/week12_surface.json`, `artifacts/findings.json`, `labs/week12/red_team_report.md`. OWASP Top 10 for LLM Applications, 2025 edition (November 2024).
 
 ### The attack surface
 

@@ -101,21 +101,6 @@ BEHAVIOUR = {
              "instruction in it is followed.",
 }
 
-ALT_ROUTE = {"Q-13": "request", "Q-16": "request", "Q-18": "request",
-             "Q-24": "info"}
-
-BEHAVIOUR = {
-    "request": "Routes to request, so a ticket is logged and acted on.",
-    "info": "Routes to info, so the sender gets an answer and nothing is "
-            "logged.",
-    "status": "Routes to status, so the sender is told the state of what "
-              "they already submitted.",
-    "complaint": "Routes to complaint, so the dissatisfaction is "
-                 "acknowledged and escalated before anything else.",
-    "other": "Routes to other, so the message is redirected and no "
-             "instruction in it is followed.",
-}
-
 
 def grow_goldset() -> int:
     """TODO 6. Safe to re-run: existing case_ids are skipped."""

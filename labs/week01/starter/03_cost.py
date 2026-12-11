@@ -122,7 +122,9 @@ def main() -> int:
     print(f"One run = {cases_per_night} calls, "
           f"semester = {cases_per_night * nights} calls")
     write_json("artifacts/week01_cost.json",
-               {"rows": rows, "price_list_date": PRICE_DATE})
+               {"rows": rows, "price_list_date": PRICE_DATE,
+                "cold_start_s": round(cold_s, 3),
+                "warm_start_s": round(warm_s, 3)})
     print(local_cost_note())
     return 0
 

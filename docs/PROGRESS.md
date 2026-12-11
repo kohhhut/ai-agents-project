@@ -42,13 +42,13 @@ Not in the repo on purpose: `artifacts/*.sqlite` (approval queue, recreated on f
 
 ## Blockers
 
-- **Weeks 5–13 have no section in `DECISIONS.md`.** `check_submission.py` fails without them.
+- **Week 13 has no section in `DECISIONS.md`** (weeks 1–12 done). `check_submission.py` fails without it.
+- Week 1 cold/warm start (1.02 s / 0.1 s) has no artifact: rerun `labs/week01/starter/03_cost.py` once on the original machine (MacBook Air M4) (it now saves `cold_start_s` / `warm_start_s` to `week01_cost.json`) and update DECISIONS week 1 entry 4 if the numbers change.
 
 ## Open questions
 
 - `.venv` is now a symlink to `.venv.nosync/` (iCloud had evicted the old venv's files, making every import hang). Old one kept as `.venv.old/` — delete once the new one is confirmed. If `import project` fails: `chflags nohidden .venv/lib/python3.13/site-packages/*.pth`.
 - Who owns which subsystem (user vs classmate)? Needed for the individual reports and the showcase follow-up question. Which parts did the classmate build in weeks 1–4?
-- `labs/week03/starter/01_compare.py` defines `BEHAVIOUR` twice (uncommitted edit) — intended?
 - Two stale git worktrees under `.claude/worktrees` and `labs/week01/.claude/worktrees` — remove?
 
 ---
